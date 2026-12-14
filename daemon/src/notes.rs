@@ -56,6 +56,10 @@ struct Shown {
     app_id: String,
     tag: String,
     acts: Vec<(String, Act)>,
+    /// Known from before the service (re)started: still good for its taps, but never replaced, as
+    /// GLib in a new process wouldn't know it either (and it may be gone without our knowing).
+    #[serde(default)]
+    restored: bool,
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -81,6 +85,9 @@ const KEEP: usize = 256;
 pub fn load(_sh: &Arc<Shared>) {
     let mut s: Screen = std::fs::read(file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
     trim(&mut s);
+    for n in s.by_id.values_mut() {
+        n.restored = true;
+    }
     *SCREEN.lock().unwrap_or_else(|e| e.into_inner()) = Some(s);
 }
 
@@ -107,8 +114,14 @@ pub fn on_screen() -> usize {
     with(|s| s.by_id.len())
 }
 
+/// The notification on screen under this app's id, for replacing it (as GLib does in one process).
 fn find(app_id: &str, tag: &str) -> Option<u32> {
-    with(|s| s.by_id.iter().find(|(_, n)| n.app_id == app_id && n.tag == tag).map(|(id, _)| *id))
+    with(|s| s.by_id.iter().find(|(_, n)| n.app_id == app_id && n.tag == tag && !n.restored).map(|(id, _)| *id))
+}
+
+/// Every notification under this app's id, also from before a restart (withdrawing).
+fn find_all(app_id: &str, tag: &str) -> Vec<u32> {
+    with(|s| s.by_id.iter().filter(|(_, n)| n.app_id == app_id && n.tag == tag).map(|(id, _)| *id).collect())
 }
 
 // ---------------------------------------------------------------- variants <-> hex
@@ -201,7 +214,7 @@ pub async fn post_app(sh: &Arc<Shared>, n: AppNote) -> u32 {
     let Some(id) = notify(sh, &n.app_name, replaces, &n.summary, &n.body, &n.actions, Hints(n.hints)).await else { return 0 };
     with(|s| {
         s.by_id.remove(&replaces);
-        s.by_id.insert(id, Shown { app_id: n.app_id.clone(), tag: n.tag.clone(), acts });
+        s.by_id.insert(id, Shown { app_id: n.app_id.clone(), tag: n.tag.clone(), acts, restored: false });
     });
     save(sh);
     sh.with(|i| {
@@ -213,9 +226,12 @@ pub async fn post_app(sh: &Arc<Shared>, n: AppNote) -> u32 {
 }
 
 pub async fn withdraw_app(sh: &Arc<Shared>, app_id: &str, tag: &str) {
-    if let Some(id) = find(app_id, tag) {
-        close(sh, id).await;
-        with(|s| s.by_id.remove(&id));
+    let ids = find_all(app_id, tag);
+    for id in &ids {
+        close(sh, *id).await;
+        with(|s| s.by_id.remove(id));
+    }
+    if !ids.is_empty() {
         save(sh);
     }
 }
@@ -241,7 +257,7 @@ pub async fn post_own(sh: &Arc<Shared>, sp: Spec) {
     let Some(id) = notify(sh, "NtfyCtrl", replaces, &sp.summary, &sp.body, &actions, Hints(hints)).await else { return };
     with(|s| {
         s.by_id.remove(&replaces);
-        s.by_id.insert(id, Shown { app_id, tag: sp.tag, acts });
+        s.by_id.insert(id, Shown { app_id, tag: sp.tag, acts, restored: false });
     });
     save(sh);
 }
