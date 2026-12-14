@@ -1,0 +1,35 @@
+#!/bin/sh
+# Installs NtfyCtrl for the current user (no root). Run on the phone:
+#   sh install.sh             install (or update) NtfyCtrl
+#   sh install.sh --enable    also start its service now and at every login
+#   sh install.sh --uninstall remove it (the Ctrl apps go back to running in the background themselves)
+# Needs GTK, libadwaita and the keyring (on Phosh already):
+#   sudo apk add gtk4.0 libadwaita gnome-keyring
+set -eu
+cd "$(dirname "$0")"
+B=~/.local/bin; A=~/.local/share/applications; I=~/.local/share/icons/hicolor/256x256/apps; U=~/.config/systemd/user
+if [ "${1:-}" = "--uninstall" ]; then
+  systemctl --user disable --now ntfyctrl.service 2>/dev/null || true
+  rm -f ~/.config/ntfyctrl/handover "$U/ntfyctrl.service" "$B/ntfyctrl" "$B/ntfyctrld" "$A/com.vknxworks.NtfyCtrl.desktop" "$I/com.vknxworks.NtfyCtrl.png"
+  systemctl --user daemon-reload 2>/dev/null || true
+  update-desktop-database -q "$A" 2>/dev/null || true
+  echo "NtfyCtrl removed. Ctrl apps listen and check by themselves again the next time they start."
+  exit 0
+fi
+mkdir -p "$B" "$A" "$I" "$U"
+install -m 755 ntfyctrl "$B/ntfyctrl.new" && mv -f "$B/ntfyctrl.new" "$B/ntfyctrl"
+install -m 755 ntfyctrld "$B/ntfyctrld.new" && mv -f "$B/ntfyctrld.new" "$B/ntfyctrld"
+sed "s#^Exec=ntfyctrl#Exec=$HOME/.local/bin/ntfyctrl#" com.vknxworks.NtfyCtrl.desktop > "$A/com.vknxworks.NtfyCtrl.desktop"
+install -m 644 com.vknxworks.NtfyCtrl.png "$I/"
+install -m 644 ntfyctrl.service "$U/ntfyctrl.service"
+systemctl --user daemon-reload 2>/dev/null || true
+update-desktop-database -q "$A" 2>/dev/null || true
+gtk4-update-icon-cache -q -t -f ~/.local/share/icons/hicolor 2>/dev/null || true
+if [ "${1:-}" = "--enable" ]; then
+  systemctl --user enable --now ntfyctrl.service
+  echo "NtfyCtrl installed; its service runs now and at every login."
+else
+  # An update: a running service picks up the new binary.
+  if systemctl --user is-active --quiet ntfyctrl.service 2>/dev/null; then systemctl --user restart ntfyctrl.service; fi
+  echo "NtfyCtrl installed. Start its service with: systemctl --user enable --now ntfyctrl.service"
+fi

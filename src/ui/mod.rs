@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-only
+//! The window's screens.
+
+pub mod history;
+pub mod home;
+pub mod lock;
+pub mod overview;
+pub mod settings;
+pub mod topics;
+pub mod util;
+pub mod widgets;
+pub mod window;
+pub mod you;

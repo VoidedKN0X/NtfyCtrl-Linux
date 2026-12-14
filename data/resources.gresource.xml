@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/com/vknxworks/NtfyCtrl">
+    <file alias="style.css">style.css</file>
+    <file alias="icons/scalable/actions/cloud-disabled-symbolic.svg">icons/scalable/actions/cloud-disabled-symbolic.svg</file>
+    <file alias="icons/scalable/actions/funnel-symbolic.svg">icons/scalable/actions/funnel-symbolic.svg</file>
+    <file alias="icons/scalable/actions/ntfyctrl-apps-symbolic.svg">icons/scalable/actions/ntfyctrl-apps-symbolic.svg</file>
+    <file alias="icons/scalable/actions/ntfyctrl-backspace-symbolic.svg">icons/scalable/actions/ntfyctrl-backspace-symbolic.svg</file>
+    <file alias="icons/scalable/actions/ntfyctrl-bell-symbolic.svg">icons/scalable/actions/ntfyctrl-bell-symbolic.svg</file>
+    <file alias="icons/scalable/actions/ntfyctrl-bug-symbolic.svg">icons/scalable/actions/ntfyctrl-bug-symbolic.svg</file>
+    <file alias="icons/scalable/actions/ntfyctrl-code-symbolic.svg">icons/scalable/actions/ntfyctrl-code-symbolic.svg</file>
+    <file alias="icons/scalable/actions/ntfyctrl-gavel-symbolic.svg">icons/scalable/actions/ntfyctrl-gavel-symbolic.svg</file>
+    <file alias="icons/scalable/actions/ntfyctrl-heart-symbolic.svg">icons/scalable/actions/ntfyctrl-heart-symbolic.svg</file>
+    <file alias="icons/scalable/actions/ntfyctrl-history-symbolic.svg">icons/scalable/actions/ntfyctrl-history-symbolic.svg</file>
+    <file alias="icons/scalable/actions/ntfyctrl-stream-symbolic.svg">icons/scalable/actions/ntfyctrl-stream-symbolic.svg</file>
+    <file alias="icons/scalable/actions/ntfyctrl-tune-symbolic.svg">icons/scalable/actions/ntfyctrl-tune-symbolic.svg</file>
+    <file alias="icons/scalable/actions/tag-symbolic.svg">icons/scalable/actions/tag-symbolic.svg</file>
+    <file alias="icons/scalable/actions/utilities-system-monitor-symbolic.svg">icons/scalable/actions/utilities-system-monitor-symbolic.svg</file>
+  </gresource>
+</gresources>

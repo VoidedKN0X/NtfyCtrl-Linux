@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=NtfyCtrl
+GenericName=Notifications
+Comment=One small service for every ntfy notification of your Ctrl apps, and topics of your own
+Exec=ntfyctrl
+Icon=com.vknxworks.NtfyCtrl
+Terminal=false
+Categories=Network;Utility;
+Keywords=ntfy;push;notifications;topics;alerts;
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;
+Actions=Topics;History;
+
+[Desktop Action Topics]
+Name=Topics
+Exec=ntfyctrl --tab topics
+
+[Desktop Action History]
+Name=History
+Exec=ntfyctrl --tab history
