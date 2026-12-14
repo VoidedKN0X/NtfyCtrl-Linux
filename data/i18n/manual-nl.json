@@ -214,5 +214,7 @@
  "{n} topic": "{n} onderwerp",
  "{n} topic of your own": "{n} eigen onderwerp",
  "{n} topics": "{n} onderwerpen",
- "{n} topics of your own": "{n} eigen onderwerpen"
+ "{n} topics of your own": "{n} eigen onderwerpen",
+"Run in the background": "Op de achtergrond draaien",
+"NtfyCtrl's small service delivers the notifications while the apps are closed and starts at login (a systemd user service). Off: it's stopped, and the Ctrl apps handle their own notifications again.": "De kleine dienst van NtfyCtrl bezorgt de meldingen terwijl de apps gesloten zijn en start bij het aanmelden (een systemd-gebruikersdienst). Uit: hij wordt gestopt en de Ctrl-apps doen hun eigen meldingen weer."
 }

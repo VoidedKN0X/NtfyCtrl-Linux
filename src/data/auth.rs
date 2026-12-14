@@ -29,8 +29,11 @@ impl Login {
 }
 
 async fn keyring() -> Option<oo7::Keyring> {
-    let kr = oo7::Keyring::new().await.ok()?;
-    let _ = kr.unlock().await;
+    // A keyring service that never answers (or waits on a prompt nobody sees) must not hang the
+    // app: 15 seconds, then without it.
+    let wait = std::time::Duration::from_secs(15);
+    let kr = tokio::time::timeout(wait, oo7::Keyring::new()).await.ok()?.ok()?;
+    let _ = tokio::time::timeout(wait, kr.unlock()).await;
     Some(kr)
 }
 

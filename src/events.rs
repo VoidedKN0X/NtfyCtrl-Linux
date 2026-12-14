@@ -21,7 +21,23 @@ thread_local! {
 
 /// [f] runs on every [e] while [w] is alive.
 pub fn on(e: Event, w: &impl IsA<gtk::Widget>, f: impl Fn(&Event) + 'static) {
+    // Listeners usually hold their screen (the closure keeps the widgets it fills), so a closed
+    // screen would never be freed: when [w] loses its parent (its page was closed) and doesn't get
+    // one back right away, the listener lets go of [f] at once.
     let weak = w.downgrade();
+    let slot: std::rc::Rc<std::cell::RefCell<Option<std::rc::Rc<dyn Fn(&Event)>>>> = std::rc::Rc::new(std::cell::RefCell::new(Some(std::rc::Rc::new(f))));
+    let s2 = slot.clone();
+    w.upcast_ref::<gtk::Widget>().connect_notify_local(Some("parent"), move |w, _| {
+        if w.parent().is_some() {
+            return;
+        }
+        let (weak, s3) = (w.downgrade(), s2.clone());
+        gtk::glib::idle_add_local_once(move || {
+            if weak.upgrade().is_none_or(|w| w.parent().is_none() && !w.is::<gtk::Root>()) {
+                s3.borrow_mut().take();
+            }
+        });
+    });
     LISTENERS.with(|l| {
         l.borrow_mut().push((
             e,
@@ -29,6 +45,8 @@ pub fn on(e: Event, w: &impl IsA<gtk::Widget>, f: impl Fn(&Event) + 'static) {
                 if weak.upgrade().is_none() {
                     return false;
                 }
+                // No borrow is held while it runs (it may close its own screen).
+                let Some(f) = slot.borrow().clone() else { return false };
                 f(ev);
                 true
             }),

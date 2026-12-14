@@ -47,22 +47,29 @@ fn attrs(kind: &str) -> HashMap<&'static str, String> {
     HashMap::from([("application", crate::app_id().to_string()), ("kind", kind.to_string())])
 }
 
+/// A keyring service that never answers (or waits on a prompt nobody sees) must not hang the app.
+const KR_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
+
+async fn kr() -> Option<oo7::Keyring> {
+    let kr = tokio::time::timeout(KR_WAIT, oo7::Keyring::new()).await.ok()?.ok()?;
+    let _ = tokio::time::timeout(KR_WAIT, kr.unlock()).await;
+    Some(kr)
+}
+
 async fn kr_get(kind: &str) -> Option<Vec<u8>> {
-    let kr = oo7::Keyring::new().await.ok()?;
-    kr.unlock().await.ok();
-    let items = kr.search_items(&attrs(kind)).await.ok()?;
-    Some(items.first()?.secret().await.ok()?.to_vec())
+    let kr = kr().await?;
+    let items = tokio::time::timeout(KR_WAIT, kr.search_items(&attrs(kind))).await.ok()?.ok()?;
+    Some(tokio::time::timeout(KR_WAIT, items.first()?.secret()).await.ok()?.ok()?.to_vec())
 }
 
 async fn kr_put(kind: &str, label: &str, value: Vec<u8>) -> bool {
-    let Ok(kr) = oo7::Keyring::new().await else { return false };
-    kr.unlock().await.ok();
-    kr.create_item(label, &attrs(kind), value, true).await.is_ok()
+    let Some(kr) = kr().await else { return false };
+    matches!(tokio::time::timeout(KR_WAIT, kr.create_item(label, &attrs(kind), value, true)).await, Ok(Ok(_)))
 }
 
 async fn kr_delete(kind: &str) {
-    if let Ok(kr) = oo7::Keyring::new().await {
-        let _ = kr.delete(&attrs(kind)).await;
+    if let Some(kr) = kr().await {
+        let _ = tokio::time::timeout(KR_WAIT, kr.delete(&attrs(kind))).await;
     }
 }
 
@@ -241,7 +248,7 @@ pub async fn unlock_with_pin(pin: String) -> PinResult {
     let fails = st.failed;
     save_state(&st);
     let t0 = std::time::Instant::now();
-    let dbg = std::env::var_os("NTFYCTRL_DEBUG").is_some();
+    let dbg = hook_os!("NTFYCTRL_DEBUG").is_some();
     let Some(file) = kr_get("vault").await.and_then(|b| serde_json::from_slice::<VaultFile>(&b).ok()) else { return PinResult::Wrong };
     if dbg {
         eprintln!("vault read in {:?}", t0.elapsed());
@@ -464,6 +471,7 @@ pub async fn fingerprint_available() -> bool {
 }
 
 /// Test runs only: removes the lock's keyring items of the test app id.
+#[cfg(feature = "testhooks")]
 pub async fn forget_test_items() {
     if crate::test_mode() {
         kr_delete("vault").await;

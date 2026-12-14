@@ -91,7 +91,7 @@ fn build(win: &Window, col: &gtk::Box) {
     // ----- Service -----
     let g = group(Some(t("Service")), Some(t("NtfyCtrl's service has no window: it holds the connections to your ntfy servers, wakes a Ctrl app only when there is something for it to do, and posts the notifications. It uses a few MB of memory and wakes the phone only for messages and the apps' check times, all at once.")));
     let w = win.clone();
-    let login = switch_row(t("Start at login"), Some(t("A systemd user service that restarts by itself if it ever stops")), Some("system-run-symbolic"), crate::daemon::starts_at_login(), move |on| {
+    let login = switch_row(t("Run in the background"), Some(t("NtfyCtrl's small service delivers the notifications while the apps are closed and starts at login (a systemd user service). Off: it's stopped, and the Ctrl apps handle their own notifications again.")), Some("system-run-symbolic"), crate::daemon::starts_at_login(), move |on| {
         if !crate::daemon::set_starts_at_login(on) {
             w.toast(t("Couldn't change it"));
         }

@@ -8,3 +8,7 @@ description = "What the NtfyCtrl daemon and window share: paths, registrations, 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[features]
+# Test hooks for development; never in a release.
+testhooks = []

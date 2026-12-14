@@ -17,3 +17,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 zbus = { version = "6", default-features = false, features = ["tokio", "proxy", "service"] }
 libc = "0.2"
+
+[features]
+# Test hooks for development; never in a release.
+testhooks = ["ntfyctrl-common/testhooks"]

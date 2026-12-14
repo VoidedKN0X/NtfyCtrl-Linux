@@ -212,7 +212,7 @@ fn build(win: &Window, col: &gtk::Box, st: Option<Status>) {
 
     let g = group(Some(t("Service")), None);
     let w = win.clone();
-    let login = switch_row(t("Start at login"), Some(t("A systemd user service that restarts by itself if it ever stops")), Some("system-run-symbolic"), daemon::starts_at_login(), move |on| {
+    let login = switch_row(t("Run in the background"), Some(t("NtfyCtrl's small service delivers the notifications while the apps are closed and starts at login (a systemd user service). Off: it's stopped, and the Ctrl apps handle their own notifications again.")), Some("system-run-symbolic"), daemon::starts_at_login(), move |on| {
         if !daemon::set_starts_at_login(on) {
             w.toast(t("Couldn't change it"));
         }

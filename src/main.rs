@@ -8,6 +8,38 @@
 //!   ntfyctrl --topic ID         the window at that topic's messages (a tapped notification)
 //!   ntfyctrl --tab NAME         the window at a tab: overview, topics or history
 
+
+/// Test and measuring hooks (environment variables) exist only in builds with the `testhooks`
+/// feature; in a normal build they read as unset and their names aren't in the program.
+#[cfg(feature = "testhooks")]
+macro_rules! hook {
+    ($n:expr) => {
+        std::env::var($n)
+    };
+}
+#[cfg(not(feature = "testhooks"))]
+macro_rules! hook {
+    ($n:expr) => {{
+        let _ = &$n;
+        Err::<String, std::env::VarError>(std::env::VarError::NotPresent)
+    }};
+}
+#[cfg(feature = "testhooks")]
+#[allow(unused_macros)]
+macro_rules! hook_os {
+    ($n:expr) => {
+        std::env::var_os($n)
+    };
+}
+#[cfg(not(feature = "testhooks"))]
+#[allow(unused_macros)]
+macro_rules! hook_os {
+    ($n:expr) => {{
+        let _ = &$n;
+        None::<std::ffi::OsString>
+    }};
+}
+
 mod app;
 mod daemon;
 mod data;
@@ -16,6 +48,15 @@ mod i18n;
 mod rt;
 mod theme;
 mod ui;
+
+// blurbar.rs logs with tracing::info!/warn!. This app has no tracing crate: `tracing` is the app
+// itself; warnings go to stderr, info is dropped.
+extern crate self as tracing;
+#[macro_export]
+macro_rules! info { ($($t:tt)*) => { { let _ = format_args!($($t)*); } } }
+#[macro_export]
+macro_rules! warn { ($($t:tt)*) => { eprintln!($($t)*) } }
+
 
 use adw::prelude::*;
 use gtk::{gio, glib};
@@ -67,6 +108,7 @@ fn main() -> glib::ExitCode {
         }
         Some("--status") => return glib::ExitCode::from(print_status() as u8),
         // Test runs only: removes the test instance's keyring items (app lock, topic logins).
+        #[cfg(feature = "testhooks")]
         Some("--test-forget-keys") if test_mode() => {
             let topics = ntfyctrl_common::load_topics().topics;
             rt::rt().block_on(async move {
@@ -101,7 +143,7 @@ fn main() -> glib::ExitCode {
             gtk::IconTheme::for_display(&display).add_resource_path("/com/vknxworks/NtfyCtrl/icons");
         }
         let s = data::settings::load();
-        let theme = std::env::var("NTFYCTRL_THEME").unwrap_or(s.theme.clone());
+        let theme = hook!("NTFYCTRL_THEME").unwrap_or(s.theme.clone());
         theme::init("/com/vknxworks/NtfyCtrl", &theme, s.wallpaper_colour, s.reduce_transparency);
         let quit = gio::SimpleAction::new("quit", None);
         quit.connect_activate(|_, _| {

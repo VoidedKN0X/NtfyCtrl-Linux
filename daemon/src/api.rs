@@ -119,6 +119,7 @@ impl Api {
 
     /// Test instance only: behave as if the notification server reported a tap on `key` of
     /// notification `id` (a real ActionInvoked can only come from the notification server).
+    #[cfg(feature = "testhooks")]
     async fn test_invoke(&self, id: u32, key: String) -> zbus::fdo::Result<bool> {
         if !common::test_mode() {
             return Err(zbus::fdo::Error::AccessDenied("test instance only".into()));

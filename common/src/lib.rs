@@ -19,6 +19,9 @@ pub const INTERFACE: &str = "com.vknxworks.NtfyCtrl1";
 /// (with XDG_* pointed at temporary folders) its own files. Ctrl apps in their own test mode talk
 /// to this one.
 pub fn test_mode() -> bool {
+    #[cfg(not(feature = "testhooks"))]
+    return false;
+    #[cfg(feature = "testhooks")]
     std::env::var_os("NTFYCTRL_TEST").is_some_and(|v| !v.is_empty() && v != "0")
 }
 

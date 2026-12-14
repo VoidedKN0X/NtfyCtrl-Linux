@@ -249,6 +249,8 @@ fn plans(i: &crate::core::Inner) -> Vec<Plan> {
 pub fn next_daily(now: i64, at_min: u32) -> i64 {
     // SAFETY: localtime_r/mktime with valid pointers to locals.
     unsafe {
+        // musl's time_t is 64-bit on the phone already (libc marks the alias deprecated for that change).
+        #[allow(deprecated)]
         let t: libc::time_t = now as libc::time_t;
         let mut tm: libc::tm = std::mem::zeroed();
         if libc::localtime_r(&t, &mut tm).is_null() {

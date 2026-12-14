@@ -231,4 +231,23 @@ mod tests {
         assert_eq!(sp2.urgency, 0);
         assert!(matches!(sp2.default, Action::OpenTopic(_)));
     }
+
+    /// Messages with fields of the wrong type, missing, huge or very long: a notification is still
+    /// made (or nothing), never a panic.
+    #[test]
+    fn hostile_messages_never_panic() {
+        let t = ntfyctrl_common::Topic { id: "t1".into(), topic: "alerts".into(), ..Default::default() };
+        let long = "ﺍﻟ🌧️".repeat(5000);
+        let vals = [Value::Null, Value::from(""), Value::from(long.clone()), Value::from(-1), Value::from(i64::MAX), Value::from(1e300), serde_json::json!([]), serde_json::json!({}), serde_json::json!([null, 1, "x"]), serde_json::json!([{"action": 5, "label": null, "url": "javascript:x"}]), serde_json::json!([{"action": "http", "label": long, "url": "ftp://x", "method": 7, "headers": 1, "body": []}])];
+        for k in ["title", "message", "click", "actions", "tags", "priority", "attachment", "icon", "time", "id"] {
+            for v in &vals {
+                let mut m = serde_json::json!({"id": "a", "event": "message", "topic": "alerts", "message": "x"});
+                m[k] = v.clone();
+                // As the caller passes them: at most 10 tags of 40 characters.
+                let tags: Vec<String> = vec![long.chars().take(40).collect(), "warning".into(), String::new()];
+                let sp = spec_for(&t, &m, 7, &tags);
+                assert!(sp.summary.chars().count() <= 6000 && sp.body.chars().count() <= 6000, "{k}");
+            }
+        }
+    }
 }

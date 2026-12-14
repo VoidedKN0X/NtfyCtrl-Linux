@@ -151,7 +151,7 @@ fn pad(title: &str, on_submit: Rc<dyn Fn(String)>, fingerprint: Option<Rc<dyn Fn
     p.show_pin();
     // For checking on a device: NTFYCTRL_PIN=<pin> enters that PIN on every pad (twice for a
     // new PIN), the way a finger would.
-    if let Ok(pin) = std::env::var("NTFYCTRL_PIN") {
+    if let Ok(pin) = hook!("NTFYCTRL_PIN") {
         let (w, s, tries) = (p.root.downgrade(), on_submit.clone(), std::rc::Rc::new(std::cell::Cell::new(0)));
         glib::timeout_add_local(std::time::Duration::from_millis(1500), move || {
             let Some(root) = w.upgrade() else { return glib::ControlFlow::Break };
