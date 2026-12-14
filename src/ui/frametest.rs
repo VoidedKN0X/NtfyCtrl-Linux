@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //! Test runs only: measures scrolling under the floating bar. `<APP>_TEST_FRAMES=12` scrolls the
 //! largest visible list for 4 s after 12 s, one step a frame (about a brisk fling, 1500 px/s, down and
-//! back up), and prints the frame times (with blur, or without: CTRL_BLUR=0).
+//! back up), and prints the frame times (with blur, or without: CTRL_BLUR=0). `=8,16` measures twice.
 
 use adw::prelude::*;
 
 /// Runs the measurement `secs` seconds from now (the value of `var`, when set) on the list under `root`.
+/// "8,16" measures twice (the first pass loads what the list shows, the second is the warm one).
 pub fn schedule(root: &impl IsA<gtk::Widget>, var: &str) {
-    let Some(secs) = hook!(var).ok().and_then(|v| v.parse::<u32>().ok()) else { return };
-    let root = root.as_ref().downgrade();
-    gtk::glib::timeout_add_seconds_local_once(secs, move || {
-        if let Some(r) = root.upgrade() {
-            run(&r);
-        }
-    });
+    let Ok(v) = std::env::var(var) else { return };
+    for secs in v.split(',').filter_map(|s| s.trim().parse::<u32>().ok()) {
+        let root = root.as_ref().downgrade();
+        gtk::glib::timeout_add_seconds_local_once(secs, move || {
+            if let Some(r) = root.upgrade() {
+                run(&r);
+            }
+        });
+    }
 }
 
 /// The mapped, scrollable list with the most to scroll.
@@ -39,13 +42,23 @@ fn run(root: &gtk::Widget) {
         eprintln!("TEST frames: no list to scroll");
         return;
     };
-    let Some(clock) = sw.frame_clock() else { return };
+    let Some(clock) = sw.frame_clock() else {
+        eprintln!("TEST frames: no frame clock");
+        return;
+    };
     let times = std::rc::Rc::new(std::cell::RefCell::new(Vec::<i64>::new()));
     let start = clock.frame_time();
     let t2 = times.clone();
     let handler = clock.connect_after_paint(move |c| t2.borrow_mut().push(c.frame_time()));
     let handler = std::rc::Rc::new(std::cell::RefCell::new(Some(handler)));
     let c2 = clock.clone();
+    // No frames at all (window hidden, screen off): say so instead of waiting for ever.
+    let t3 = times.clone();
+    gtk::glib::timeout_add_seconds_local_once(8, move || {
+        if t3.borrow().len() < 2 {
+            eprintln!("TEST frames: the window got {} frames in 8 s", t3.borrow().len());
+        }
+    });
     sw.add_tick_callback(move |sw, c| {
         let a = sw.vadjustment();
         let elapsed = (c.frame_time() - start) as f64 / 1_000_000.0;
@@ -69,7 +82,7 @@ fn run(root: &gtk::Widget) {
             eprintln!(
                 "TEST frames: blur={} radius={} span={span:.0}px frames={} mean={:.1}ms median={:.1}ms p95={:.1}ms max={:.1}ms fps={:.1} over17.5ms={} over34ms={}",
                 crate::ui::blurbar::enabled(),
-                hook!("CTRL_BLUR_RADIUS").unwrap_or_else(|_| crate::ui::blurbar::RADIUS.to_string()),
+                crate::ui::blurbar::radius(),
                 n + 1,
                 mean,
                 d[n / 2],

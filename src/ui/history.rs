@@ -158,7 +158,7 @@ fn detail(win: &Window, i: &HistoryItem, source: &str) {
     b.append(&g);
     if i.app_id.is_empty() && (i.click.starts_with("https://") || i.click.starts_with("http://")) {
         let (w, url) = (win.clone(), i.click.clone());
-        b.append(&wide_button("adw-external-link-symbolic", t("Open link"), true, move || open_uri(w.widget(), &url)));
+        b.append(&wide_button("web-browser-symbolic", t("Open link"), true, move || open_uri(w.widget(), &url)));
     }
     sheet(win.widget(), t("Message"), &b);
 }
