@@ -30,3 +30,10 @@ a simulated tap (test builds only). `ntfyctrl --test-forget-keys` removes a test
 `NTFYCTRL_TEST_SOAK=<s>` steps through the screens every <s> seconds (memory, threads), `CTRL_TEST_RELEASE=1`
 reports whether closed screens were freed. `NTFYCTRL_TEST_FONT=1.25` or `CTRL_FONT_SCALE=1.25` scales every text as the phone's text size setting would (GtkSettings gtk-xft-dpi), for
 checking layouts with large text.
+
+## Releases
+
+Releases are built by GitHub Actions, not on the PC (`.github/workflows/ci.yml`): bump `version` in
+`Cargo.toml`, write the release note as the commit message's body, push to main. The tests run first;
+then `scripts/make-release.sh` builds the tarball natively on aarch64 in Alpine edge, and the release is
+published with the tarball, its SHA-256 and a build attestation.
