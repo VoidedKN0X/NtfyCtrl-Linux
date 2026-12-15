@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.vknxworks.NtfyCtrl</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>NtfyCtrl</name>
+  <summary>One small service for every ntfy notification of your Ctrl apps, and topics of your own</summary>
+  <developer id="com.vknxworks">
+    <name>VKNXWorks</name>
+  </developer>
+  <description>
+    <p>NtfyCtrl is one small service for every ntfy notification of the Ctrl apps, plus a window to see what it does, read the latest messages and subscribe to ntfy topics of your own.</p>
+    <p>With NtfyCtrl switched on, the other Ctrl apps no longer run in the background: one service of about 5 MB holds every ntfy subscription on one connection per server and wakes an app only when there is something for it to do.</p>
+    <ul>
+      <li>One connection per ntfy server</li>
+      <li>Nothing missed, nothing twice</li>
+      <li>The apps' background checks on one timer</li>
+      <li>Topics of your own, with a history</li>
+      <li>One switch to hand the apps over, or take them back</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.vknxworks.NtfyCtrl.desktop</launchable>
+  <url type="homepage">https://github.com/VoidedKN0X/NtfyCtrl-Linux</url>
+  <url type="bugtracker">https://github.com/VoidedKN0X/NtfyCtrl-Linux/issues</url>
+  <url type="vcs-browser">https://github.com/VoidedKN0X/NtfyCtrl-Linux</url>
+  <categories>
+    <category>Network</category>
+    <category>Utility</category>
+  </categories>
+  <provides>
+    <binary>ntfyctrl</binary>
+  </provides>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>touch</control>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.1" date="2026-12-15">
+      <description>
+        <p>Full review: memory leaks fixed, lower idle battery use, smoother scrolling with the Android blur, text grows with the system text size, no keyboard popping up on page open, a "Run in the background" switch where the app can run in the background, translations and dates in your language, and many smaller look and stability fixes.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/NtfyCtrl-Linux/releases/tag/v1.0.1</url>
+    </release>
+    <release version="1.0.0" date="2026-12-14">
+      <description>
+        <p>First release.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/NtfyCtrl-Linux/releases/tag/v1.0.0</url>
+    </release>
+  </releases>
+</component>
