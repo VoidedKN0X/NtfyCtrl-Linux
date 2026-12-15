@@ -16,19 +16,17 @@ Translations: `python3 -I scripts/i18n.py table . scripts/i18n-res` (tables from
 The hooks exist only in builds with the `testhooks` cargo feature (off by default, never in a
 release): `sh scripts/build-phone.sh --release -p ntfyctrl -p ntfyctrld --features ntfyctrl/testhooks,ntfyctrld/testhooks`.
 
-The hooks exist only in builds with the `testhooks` cargo feature (off by default, never in a
-release): `scripts/build-phone.sh --release --features testhooks`, `cargo test --features testhooks`.
-
 `NTFYCTRL_TEST=1` runs a separate instance (app id `com.vknxworks.NtfyCtrl.Test`, service
 `com.vknxworks.NtfyCtrl.Test.Daemon`, its own keyring items); point `XDG_CONFIG_HOME`, `XDG_DATA_HOME`,
 `XDG_CACHE_HOME`, `XDG_STATE_HOME` at temporary folders. Ctrl apps in their own test mode talk to this
 instance only. `NTFYCTRL_TAB=overview|topics|history`, `NTFYCTRL_PAGE=you|settings|settings:end|
 topic-new|topic:<id>|lockon|lockoff|lockchange` (steps separated by `;`), `NTFYCTRL_THEME`,
-`NTFYCTRL_PIN`, `NTFYCTRL_LOG=debug` for the service. The test service also has `TestInvoke(id, key)`,
-a simulated tap. `ntfyctrl --test-forget-keys` removes a test instance's keyring items.
+`NTFYCTRL_PIN`, `NTFYCTRL_LOG=debug` for the service. The test service also has `com.vknxworks.NtfyCtrl1.Test.TestInvoke(id, key)`,
+a simulated tap (test builds only). `ntfyctrl --test-forget-keys` removes a test instance's keyring items.
 
 `NTFYCTRL_TEST_FRAMES=12` scrolls the visible list for 4 s after 12 s and prints the frame times
 (`CTRL_BLUR=0` turns the blur behind the tab bar off, `CTRL_BLUR_RADIUS=<px>` changes its radius).
 
-`CTRL_FONT_SCALE=1.25` scales every text as the phone's text size setting would (GtkSettings gtk-xft-dpi), for
+`NTFYCTRL_TEST_SOAK=<s>` steps through the screens every <s> seconds (memory, threads), `CTRL_TEST_RELEASE=1`
+reports whether closed screens were freed. `NTFYCTRL_TEST_FONT=1.25` or `CTRL_FONT_SCALE=1.25` scales every text as the phone's text size setting would (GtkSettings gtk-xft-dpi), for
 checking layouts with large text.

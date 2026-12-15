@@ -14,6 +14,12 @@ const SS_PATH: &str = "/org/freedesktop/secrets";
 const SERVICE: &str = "org.freedesktop.Secret.Service";
 
 pub async fn lookup(conn: &zbus::Connection, auth: &AuthRef) -> Option<String> {
+    // A keyring that doesn't answer (a stuck service, a prompt nobody sees) gives up after 15 s:
+    // the same as no login (the stream retries later).
+    tokio::time::timeout(std::time::Duration::from_secs(15), lookup_now(conn, auth)).await.ok().flatten()
+}
+
+async fn lookup_now(conn: &zbus::Connection, auth: &AuthRef) -> Option<String> {
     let mut attrs: HashMap<String, String> = auth.attributes.clone().into_iter().collect();
     attrs.insert("application".into(), common::app_id().into());
     attrs.insert("kind".into(), "ntfy-auth".into());

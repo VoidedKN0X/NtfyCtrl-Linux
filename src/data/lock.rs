@@ -159,7 +159,7 @@ fn save_state(s: &LockState) {
     if let Some(d) = p.parent() {
         let _ = std::fs::create_dir_all(d);
     }
-    let _ = std::fs::write(p, serde_json::to_vec(s).unwrap_or_default());
+    let _ = crate::data::write_private(&p, &serde_json::to_vec(s).unwrap_or_default());
 }
 
 // ---------- Public API ----------

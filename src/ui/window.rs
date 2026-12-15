@@ -54,6 +54,7 @@ impl Window {
                 me.show_lock();
             }
         });
+        crate::ui::release::watch(&win, &nav);
         let this = Self(Rc::new(Inner { win, nav, toasts, pending: RefCell::new(vec![]) }));
         CURRENT.with(|c| c.replace(Some(this.clone())));
         this
@@ -87,6 +88,16 @@ impl Window {
         self.show_main();
         if lock::enabled() && lock::is_locked() {
             self.show_lock();
+        }
+        // Long runs and large text (NTFYCTRL_TEST_SOAK, NTFYCTRL_TEST_FONT / CTRL_FONT_SCALE).
+        #[cfg(feature = "testhooks")]
+        {
+            let mut steps: Vec<crate::ui::soak::Step> = vec![];
+            for n in ["tab:overview", "settings", "tab:topics", "topic-new", "tab:history", "you", "settings:end", "topic:1"] {
+                let w = self.clone();
+                steps.push((n, Rc::new(move || crate::ui::you::open_named(&w, n))));
+            }
+            crate::ui::soak::start(&self.0.win, "NTFYCTRL_TEST_SOAK", "NTFYCTRL_TEST_FONT", steps);
         }
     }
 

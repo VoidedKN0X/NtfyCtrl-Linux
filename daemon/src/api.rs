@@ -9,7 +9,7 @@
 //! - CheckNow(app_id): run the app's background check now.
 //! - Status() → s, History(limit) → s: JSON for the window and `ntfyctrld --status`.
 //! - ClearHistory(), SendTest(topic_id, message) → b, Resumed() (behave as after a resume: reconnect,
-//!   catch up), TestInvoke(id, key) (test instance only: a simulated tap).
+//!   catch up), and, in test builds, com.vknxworks.NtfyCtrl1.Test.TestInvoke(id, key) (a simulated tap).
 //! - signal Changed(): something the window shows changed.
 
 use std::sync::{Arc, OnceLock, Weak};
@@ -117,16 +117,6 @@ impl Api {
         Ok(matches!(r.send().await, Ok(x) if x.status().is_success()))
     }
 
-    /// Test instance only: behave as if the notification server reported a tap on `key` of
-    /// notification `id` (a real ActionInvoked can only come from the notification server).
-    #[cfg(feature = "testhooks")]
-    async fn test_invoke(&self, id: u32, key: String) -> zbus::fdo::Result<bool> {
-        if !common::test_mode() {
-            return Err(zbus::fdo::Error::AccessDenied("test instance only".into()));
-        }
-        Ok(crate::notes::invoked(&shared()?, id, key).await)
-    }
-
     async fn resumed(&self) -> zbus::fdo::Result<()> {
         crate::system::resumed(&shared()?);
         Ok(())
@@ -136,10 +126,31 @@ impl Api {
     async fn changed(emitter: &SignalEmitter<'_>) -> zbus::Result<()>;
 }
 
+/// Test builds only (`testhooks`), in an interface of its own so a release's D-Bus interface
+/// doesn't even list it.
+#[cfg(feature = "testhooks")]
+pub struct TestApi;
+
+#[cfg(feature = "testhooks")]
+#[interface(name = "com.vknxworks.NtfyCtrl1.Test")]
+impl TestApi {
+    /// Test instance only: behave as if the notification server reported a tap on `key` of
+    /// notification `id` (a real ActionInvoked can only come from the notification server).
+    async fn test_invoke(&self, id: u32, key: String) -> zbus::fdo::Result<bool> {
+        if !common::test_mode() {
+            return Err(zbus::fdo::Error::AccessDenied("test instance only".into()));
+        }
+        Ok(crate::notes::invoked(&shared()?, id, key).await)
+    }
+}
+
 /// Connects to the session bus and takes the name; fails when another ntfyctrld has it.
 pub async fn serve() -> anyhow_lite::Result<zbus::Connection> {
-    let conn = zbus::connection::Builder::session().name(common::bus_name()).serve_at(common::OBJECT_PATH, Api).build().await.map_err(|e| anyhow_lite::Error(format!("{e} (is ntfyctrld already running?)")))?;
-    Ok(conn)
+    let err = |e: zbus::Error| anyhow_lite::Error(format!("{e} (is ntfyctrld already running?)"));
+    let b = zbus::connection::Builder::session().name(common::bus_name()).serve_at(common::OBJECT_PATH, Api);
+    #[cfg(feature = "testhooks")]
+    let b = b.serve_at(common::OBJECT_PATH, TestApi);
+    b.build().await.map_err(err)
 }
 
 pub async fn attach(sh: &Arc<Shared>) {

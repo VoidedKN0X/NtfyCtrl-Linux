@@ -136,11 +136,9 @@ fn main() -> glib::ExitCode {
         }
         let s = data::settings::load();
         let theme = hook!("NTFYCTRL_THEME").unwrap_or(s.theme.clone());
-        // Test hook: CTRL_FONT_SCALE=1.25 scales every text like the phone's text size setting.
+        // Test hook: NTFYCTRL_TEST_FONT / CTRL_FONT_SCALE=1.25 scales every text like the phone's text size setting.
         #[cfg(feature = "testhooks")]
-        if let (Some(s), Some(st)) = (hook!("CTRL_FONT_SCALE").ok().and_then(|v| v.parse::<f64>().ok()), gtk::Settings::default()) {
-            st.set_gtk_xft_dpi((96.0 * 1024.0 * s) as i32);
-        }
+        ui::soak::font("NTFYCTRL_TEST_FONT");
         theme::init("/com/vknxworks/NtfyCtrl", &theme, s.wallpaper_colour, s.reduce_transparency);
         let quit = gio::SimpleAction::new("quit", None);
         quit.connect_activate(|_, _| {

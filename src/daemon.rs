@@ -55,15 +55,17 @@ pub fn reload() {
 }
 
 thread_local! {
-    static LISTENERS: RefCell<Vec<(glib::WeakRef<gtk::Widget>, Rc<dyn Fn()>)>> = const { RefCell::new(Vec::new()) };
+    static LISTENERS: RefCell<Vec<std::rc::Weak<dyn Fn()>>> = const { RefCell::new(Vec::new()) };
     static PENDING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Calls `f` (at most every half second) when the service says something changed, or when it starts
 /// or stops, while `owner` is alive.
+/// `owner` keeps `f` (it goes with `owner`'s screen), the list only a weak reference.
 pub fn on_changed(owner: &impl IsA<gtk::Widget>, f: impl Fn() + 'static) {
-    let weak = owner.upcast_ref::<gtk::Widget>().downgrade();
-    LISTENERS.with(|l| l.borrow_mut().push((weak, Rc::new(f))));
+    let f: Rc<dyn Fn()> = Rc::new(f);
+    let weak = crate::ui::release::tie(owner, f);
+    LISTENERS.with(|l| l.borrow_mut().push(weak));
 }
 
 fn fire() {
@@ -74,8 +76,8 @@ fn fire() {
         PENDING.with(|p| p.set(false));
         let list: Vec<Rc<dyn Fn()>> = LISTENERS.with(|l| {
             let mut l = l.borrow_mut();
-            l.retain(|(w, _)| w.upgrade().is_some());
-            l.iter().map(|(_, f)| f.clone()).collect()
+            l.retain(|f| f.strong_count() > 0);
+            l.iter().filter_map(|f| f.upgrade()).collect()
         });
         for f in list {
             f();

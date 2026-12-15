@@ -4,6 +4,9 @@
 // The shared Ctrl file: not every app uses all of it (set_radius, set_backdrop).
 #[allow(dead_code)]
 pub mod blurbar;
+pub mod release;
+#[cfg(feature = "testhooks")]
+pub mod soak;
 #[cfg(feature = "testhooks")]
 pub mod frametest;
 pub mod history;
