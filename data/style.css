@@ -28,10 +28,10 @@ button.suggested-action { background: var(--ctrl-strong); color: var(--ctrl-on-s
 progressbar > trough { background: var(--ctrl-track); }
 progressbar > trough > progress { background: var(--accent-bg-color); }
 
-/* The floating tab bar (CtrlBottomBar): a pill only as wide as its tabs, 60 tall, 28 above the bottom,
+/* The floating tab bar (CtrlBottomBar): a pill only as wide as its tabs, 60 tall, 12 above the bottom,
    in the bar tone (42% see-through, solid with "Reduce transparency") with a thin edge and a soft shadow. */
 .ctrl-tabbar {
-  margin: 0 20px 28px 20px;
+  margin: 0 20px 12px 20px;
   padding: 0 6px;
   min-height: 60px;
   border-radius: 999px;
@@ -46,7 +46,7 @@ progressbar > trough > progress { background: var(--accent-bg-color); }
 .ctrl-tab { min-width: 48px; min-height: 48px; padding: 0; margin: 6px 0; border-radius: 999px; background: transparent; color: var(--ctrl-muted); box-shadow: none; transition: background 200ms, color 200ms; }
 .ctrl-tab.selected { background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); padding: 0 18px; }
 .ctrl-tab-label { font-weight: 600; font-size: 10.5pt; }
-.tab-content > viewport > clamp > box { margin-bottom: 96px; }
+.tab-content > viewport > clamp > box { margin-bottom: 80px; }
 
 /* Shared Ctrl pieces */
 
@@ -147,4 +147,4 @@ headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
 .history-title { font-weight: 600; }
 .history-time { font-family: monospace; font-size: 8.25pt; color: var(--ctrl-muted); }
 .message-text { font-size: 11.25pt; }
-.list-pad { margin-bottom: 120px; }
+.list-pad { margin-bottom: 104px; }
