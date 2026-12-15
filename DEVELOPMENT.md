@@ -29,3 +29,6 @@ a simulated tap. `ntfyctrl --test-forget-keys` removes a test instance's keyring
 
 `NTFYCTRL_TEST_FRAMES=12` scrolls the visible list for 4 s after 12 s and prints the frame times
 (`CTRL_BLUR=0` turns the blur behind the tab bar off, `CTRL_BLUR_RADIUS=<px>` changes its radius).
+
+`CTRL_FONT_SCALE=1.25` scales every text as the phone's text size setting would (GtkSettings gtk-xft-dpi), for
+checking layouts with large text.
