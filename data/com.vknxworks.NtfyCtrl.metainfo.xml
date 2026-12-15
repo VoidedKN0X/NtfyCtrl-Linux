@@ -20,6 +20,24 @@
     </ul>
   </description>
   <launchable type="desktop-id">com.vknxworks.NtfyCtrl.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Notifications from your ntfy topics</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/NtfyCtrl-Linux/main/data/screenshots/1-history.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The service at a glance</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/NtfyCtrl-Linux/main/data/screenshots/2-overview.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Your topics</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/NtfyCtrl-Linux/main/data/screenshots/3-topics.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Editing a topic</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/NtfyCtrl-Linux/main/data/screenshots/4-topic.png</image>
+    </screenshot>
+  </screenshots>
   <url type="homepage">https://github.com/VoidedKN0X/NtfyCtrl-Linux</url>
   <url type="bugtracker">https://github.com/VoidedKN0X/NtfyCtrl-Linux/issues</url>
   <url type="vcs-browser">https://github.com/VoidedKN0X/NtfyCtrl-Linux</url>

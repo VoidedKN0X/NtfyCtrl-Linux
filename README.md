@@ -15,6 +15,10 @@ background checks, and wakes an app's own code only when there is something for 
 notifications are still made by each app itself, so they look exactly as before: same app name,
 icon, title, body, buttons, sound and vibration, and a tap opens the app on the same screen.
 
+## Screenshots
+
+<p><img src="data/screenshots/1-history.png" width="200" alt="Notifications from your ntfy topics"> <img src="data/screenshots/2-overview.png" width="200" alt="The service at a glance"> <img src="data/screenshots/3-topics.png" width="200" alt="Your topics"></p>
+
 ## Features
 
 - **One connection per ntfy server** for any number of topics (`/<t1>,<t2>/json`), for all Ctrl apps
