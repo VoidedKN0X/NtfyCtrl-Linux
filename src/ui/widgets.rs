@@ -300,7 +300,7 @@ pub fn icon(name: &str, size: i32, classes: &[&str]) -> gtk::Image {
 
 /// A full-width button with an icon and a label: [accent] for the main action, else outlined.
 pub fn wide_button(icon_name: &str, text: &str, accent: bool, on: impl Fn() + 'static) -> gtk::Button {
-    let content = adw::ButtonContent::builder().icon_name(icon_name).label(text).build();
+    let content = adw::ButtonContent::builder().icon_name(icon_name).label(text).can_shrink(true).build();
     let b = gtk::Button::builder().child(&content).css_classes([if accent { "accent-button" } else { "outline-button" }]).build();
     b.connect_clicked(move |_| on());
     b

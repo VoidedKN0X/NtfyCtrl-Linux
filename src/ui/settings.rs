@@ -16,11 +16,11 @@ use crate::rt;
 use crate::ui::widgets::*;
 use crate::ui::window::Window;
 
-pub fn sub_page(title: &str, tag: &str, child: &impl IsA<gtk::Widget>) -> adw::NavigationPage {
+pub fn sub_page(title: &str, _tag: &str, child: &impl IsA<gtk::Widget>) -> adw::NavigationPage {
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&BackBar::new(title, None, None).hb);
     tv.set_content(Some(child));
-    adw::NavigationPage::builder().title(title).tag(tag).child(&tv).build()
+    adw::NavigationPage::builder().title(title).child(&tv).build()
 }
 
 pub fn page(win: &Window) -> adw::NavigationPage {
