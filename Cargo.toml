@@ -4,7 +4,7 @@ resolver = "3"
 
 [package]
 name = "ntfyctrl"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "NtfyCtrl for Linux phones: one small service for every ntfy notification of the Ctrl apps (GTK4/libadwaita window)"
