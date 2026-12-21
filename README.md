@@ -1,6 +1,6 @@
 # NtfyCtrl for Linux phones
 
-[![Tests](https://github.com/VoidedKN0X/NtfyCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/NtfyCtrl-Linux/actions/workflows/ci.yml)
+[![Tests](https://github.com/VoidedKN0X/NtfyCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/NtfyCtrl-Linux/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/VoidedKN0X/NtfyCtrl-Linux?label=release)](https://github.com/VoidedKN0X/NtfyCtrl-Linux/releases/latest) [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 One small service for every [ntfy](https://ntfy.sh) notification of the Ctrl apps on a Linux phone
 (postmarketOS / Phosh, aarch64 Alpine), plus a window in the Ctrl Tonal look to see what it does,
@@ -97,6 +97,32 @@ then hands the Ctrl apps over: each app follows the next time it starts, so log 
 open each app once). `sh install.sh --uninstall` removes everything, and the apps run by themselves
 again the next time they start.
 
+## Built by GitHub
+
+**Built by GitHub, not on a personal computer.** Releases are built by [GitHub Actions](.github/workflows/ci.yml)
+from the code in this repository, natively on aarch64 in Alpine edge, after the tests pass; the job that
+builds has no secrets and the job that publishes runs none of the app's code.
+
+**Check a download.** Compare `sha256sum NtfyCtrl-Linux-<version>-aarch64-alpine.tar.gz` with the SHA-256 in
+the release notes, and check where it was built with the [GitHub CLI](https://cli.github.com/):
+`gh attestation verify NtfyCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/NtfyCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
+(the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/NtfyCtrl-Linux/security/advisories/new). The security policy says what counts, which versions get fixes and how releases are built and protected.
+
+## Not possible on Phosh
+
+A Ctrl app woken by NtfyCtrl is a fresh process: it starts GTK without a window for a few seconds,
+so a check costs about as much CPU as opening the app briefly (and on the first login after
+switching over, each app starts once to hand over). Phosh shows every notification in its drawer
+until it's dismissed; there is no way to list what is on screen, so after a crash of the service
+NtfyCtrl relies on its own record in `$XDG_RUNTIME_DIR`. The service can't show a keyring prompt: a
+topic login in a locked keyring is only read once the login keyring is unlocked (it is at login).
+Android's battery exemptions and priority channels have no counterpart; Phosh decides sound and
+vibration from each notification's urgency and category, which NtfyCtrl passes on unchanged.
+
 ## Building
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) for building from source.
@@ -160,28 +186,6 @@ Native apps for self-hosted services and everyday tools, all with the same desig
 | WakeCtrl | Keep the screen awake, per app or while charging | [WakeCtrl](https://github.com/VoidedKN0X/WakeCtrl) | – |
 | WrtCtrl | Manage your OpenWrt router | [WrtCtrl](https://github.com/VoidedKN0X/WrtCtrl) | [WrtCtrl-Linux](https://github.com/VoidedKN0X/WrtCtrl-Linux) |
 
-## Built by GitHub
-
-**Built by GitHub, not on a personal computer.** Releases are built by [GitHub Actions](.github/workflows/ci.yml)
-from the code in this repository, natively on aarch64 in Alpine edge, after the tests pass; the job that
-builds has no secrets and the job that publishes runs none of the app's code.
-
-**Check a download.** Compare `sha256sum NtfyCtrl-Linux-<version>-aarch64-alpine.tar.gz` with the SHA-256 in
-the release notes, and check where it was built with the [GitHub CLI](https://cli.github.com/):
-`gh attestation verify NtfyCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/NtfyCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
-(the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
-
-## Licence
+## License
 
 GPL-3.0-only, like the other Ctrl apps.
-
-## Not possible on Phosh
-
-A Ctrl app woken by NtfyCtrl is a fresh process: it starts GTK without a window for a few seconds,
-so a check costs about as much CPU as opening the app briefly (and on the first login after
-switching over, each app starts once to hand over). Phosh shows every notification in its drawer
-until it's dismissed; there is no way to list what is on screen, so after a crash of the service
-NtfyCtrl relies on its own record in `$XDG_RUNTIME_DIR`. The service can't show a keyring prompt: a
-topic login in a locked keyring is only read once the login keyring is unlocked (it is at login).
-Android's battery exemptions and priority channels have no counterpart; Phosh decides sound and
-vibration from each notification's urgency and category, which NtfyCtrl passes on unchanged.
