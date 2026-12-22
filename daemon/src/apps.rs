@@ -350,4 +350,31 @@ mod tests {
         let d = next_daily(now, 9 * 60);
         assert!(d > now && d - now <= 86_400 + 3600);
     }
+
+    #[test]
+    fn a_plan_picks_its_next_time() {
+        let now = 1_797_000_000;
+        let every = Plan { app: "a".into(), kind: String::new(), every_min: 30, first_after_s: 0, daily_at_min: None };
+        assert_eq!(every.next_after(now), next_aligned(now, 30));
+        assert!(every.next_after(now) > now && every.next_after(now) - now <= 1800);
+        // A daily check: at that minute of the day, today or tomorrow, and always in the future.
+        let daily = Plan { app: "a".into(), kind: "digest".into(), every_min: 0, daily_at_min: Some(7 * 60 + 30), first_after_s: 0 };
+        let d = daily.next_after(now);
+        assert!(d > now && d - now <= 86_400 + 3600);
+        assert_eq!(daily.next_after(d - 1), d);
+        assert!(daily.next_after(d) > d);
+        // A changed interval is another plan (the check is planned again).
+        assert_ne!(every.sig(), Plan { every_min: 15, ..Plan { app: "a".into(), kind: String::new(), every_min: 30, first_after_s: 0, daily_at_min: None } }.sig());
+        assert_ne!(every.sig(), daily.sig());
+    }
+
+    #[test]
+    fn only_apps_that_ask_get_checks() {
+        let mut i = crate::core::Inner::default();
+        i.apps.insert("com.example.Quiet".into(), AppReg { app_id: "com.example.Quiet".into(), ..Default::default() });
+        i.apps.insert("com.example.Busy".into(), AppReg { app_id: "com.example.Busy".into(), check_every_min: 15, ..Default::default() });
+        let p = plans(&i);
+        assert_eq!(p.len(), 1);
+        assert_eq!((p[0].app.as_str(), p[0].every_min), ("com.example.Busy", 15));
+    }
 }

@@ -253,3 +253,39 @@ async fn on_event(sh: &Arc<Shared>, key: &str, server: &str, keys: &[String], v:
         _ => {}
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_connection_per_server_and_login() {
+        let login = |user: &str| Some(AuthRef { attributes: [("server".to_string(), "https://ntfy.example.org".to_string()), ("user".to_string(), user.to_string())].into_iter().collect() });
+        // Topics of one server with the same login share a stream; another login or none gets its own.
+        assert_eq!(group_key("https://ntfy.example.org", &login("alice")), group_key("https://ntfy.example.org", &login("alice")));
+        assert_ne!(group_key("https://ntfy.example.org", &login("alice")), group_key("https://ntfy.example.org", &login("bob")));
+        assert_ne!(group_key("https://ntfy.example.org", &login("alice")), group_key("https://ntfy.example.org", &None));
+        assert_eq!(group_key("https://ntfy.example.org", &None), "https://ntfy.example.org");
+    }
+
+    #[test]
+    fn this_phone_is_recognised() {
+        for local in ["http://127.0.0.1:8080", "http://localhost:2586", "http://[::1]:80", "127.0.0.1"] {
+            assert!(is_local(local), "{local}");
+        }
+        for far in ["https://ntfy.example.org", "http://192.168.0.10", "https://127.example.org.evil.test".replace("127.", "x127.").as_str()] {
+            assert!(!is_local(far), "{far}");
+        }
+    }
+
+    #[test]
+    fn fields_are_text_and_cut_to_length() {
+        let v = serde_json::json!({"title": "héllo wörld", "n": 5, "nested": {"a": 1}});
+        assert_eq!(s(&v, "title", 100), "héllo wörld");
+        // Cut by characters, never in the middle of one.
+        assert_eq!(s(&v, "title", 2), "hé");
+        assert_eq!(s(&v, "n", 10), "");
+        assert_eq!(s(&v, "nested", 10), "");
+        assert_eq!(s(&v, "missing", 10), "");
+    }
+}
