@@ -118,6 +118,9 @@ fn attrs(app_id: &str, kind: &str) -> HashMap<&'static str, String> {
 pub enum Secret {
     Get,
     Put { label: String, value: Vec<u8> },
+    /// Like Put, but never in the place of an item that is there already (should one exist after
+    /// all, it stays; read again after this and only use the value if it reads back the same).
+    PutNew { label: String, value: Vec<u8> },
     Delete,
 }
 
@@ -134,6 +137,7 @@ pub async fn keyring(app_id: &str, kind: &str, what: Secret) -> Result<Option<Ve
             None => Ok(None),
         },
         Secret::Put { label, value } => kr.create_item(&label, &a, value, true).await.map(|_| None).map_err(|_| ()),
+        Secret::PutNew { label, value } => kr.create_item(&label, &a, value, false).await.map(|_| None).map_err(|_| ()),
         Secret::Delete => kr.delete(&a).await.map(|_| None).map_err(|_| ()),
     }
 }
