@@ -4,6 +4,10 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.7 (2026-12-22)
+
+The background service now reports the same version as the app (it used to say 1.0.0).
+
 ## v1.0.6 (2026-12-22)
 
 No visible change: ten new tests guard what the background service decides on its own (a message is shown once, where a reconnect starts, when checks run).
