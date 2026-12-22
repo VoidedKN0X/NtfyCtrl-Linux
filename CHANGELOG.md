@@ -4,6 +4,10 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.5 (2026-12-22)
+
+The background service now gives the message history, and sends test messages, only to NtfyCtrl itself, not to any program on the phone. The app lock is harder to get around: it stays on if its file is deleted, it locks when the phone locks or sleeps, and Forgot PIN asks for the phone password first. Tapping the tab you are already on scrolls to the top, and messages show above the tab bar.
+
 ## v1.0.4 (2026-12-16)
 
 Final review on a real phone: layout and text fixes (labels no longer cut off, in all four languages), lower idle CPU use where found, and screenshots for GNOME Software. Details in the commits.
