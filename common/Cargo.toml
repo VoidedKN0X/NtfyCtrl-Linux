@@ -1,6 +1,6 @@
 [package]
 name = "ntfyctrl-common"
-version = "1.0.0"
+version.workspace = true
 edition = "2024"
 license = "GPL-3.0-only"
 description = "What the NtfyCtrl daemon and window share: paths, registrations, topics, status"

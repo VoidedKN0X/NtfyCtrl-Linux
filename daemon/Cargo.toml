@@ -1,6 +1,6 @@
 [package]
 name = "ntfyctrld"
-version = "1.0.0"
+version.workspace = true
 edition = "2024"
 license = "GPL-3.0-only"
 description = "NtfyCtrl's headless service: every ntfy subscription of the Ctrl apps on as few connections as possible"

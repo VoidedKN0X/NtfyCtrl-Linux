@@ -2,9 +2,13 @@
 members = [".", "common", "daemon"]
 resolver = "3"
 
+# One version for the window, the service and their shared code: the release script bumps this line.
+[workspace.package]
+version = "1.0.6"
+
 [package]
 name = "ntfyctrl"
-version = "1.0.6"
+version.workspace = true
 edition = "2024"
 license = "GPL-3.0-only"
 description = "NtfyCtrl for Linux phones: one small service for every ntfy notification of the Ctrl apps (GTK4/libadwaita window)"
