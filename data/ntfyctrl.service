@@ -9,6 +9,17 @@ ExecStart=%h/.local/bin/ntfyctrld
 Restart=on-failure
 RestartSec=5
 Nice=5
+# Hardening. The Ctrl apps' background checks are started by this service and inherit it: they
+# need the network, the session bus and their own files, nothing more.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
 
 [Install]
 WantedBy=graphical-session.target

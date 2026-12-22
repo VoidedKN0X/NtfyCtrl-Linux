@@ -214,5 +214,6 @@
 "{n} topic": "{n} onderwerp",
 "{n} topic of your own": "{n} eigen onderwerp",
 "{n} topics": "{n} onderwerpen",
-"{n} topics of your own": "{n} eigen onderwerpen"
+"{n} topics of your own": "{n} eigen onderwerpen",
+"Couldn't show the screen lock prompt": "De schermvergrendeling kon niet getoond worden"
 }

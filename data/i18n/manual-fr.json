@@ -216,5 +216,6 @@
  "{n} topics": "{n} sujets",
  "{n} topics of your own": "{n} sujets à vous",
 "Run in the background": "Fonctionner en arrière-plan",
-"NtfyCtrl's small service delivers the notifications while the apps are closed and starts at login (a systemd user service). Off: it's stopped, and the Ctrl apps handle their own notifications again.": "Le petit service de NtfyCtrl livre les notifications quand les apps sont fermées et démarre à la connexion (un service utilisateur systemd). Désactivé : il est arrêté et les apps Ctrl gèrent de nouveau leurs propres notifications."
+"NtfyCtrl's small service delivers the notifications while the apps are closed and starts at login (a systemd user service). Off: it's stopped, and the Ctrl apps handle their own notifications again.": "Le petit service de NtfyCtrl livre les notifications quand les apps sont fermées et démarre à la connexion (un service utilisateur systemd). Désactivé : il est arrêté et les apps Ctrl gèrent de nouveau leurs propres notifications.",
+ "Couldn't show the screen lock prompt": "Impossible d'afficher le verrouillage d'écran"
 }

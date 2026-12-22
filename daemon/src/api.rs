@@ -27,6 +27,30 @@ fn shared() -> zbus::fdo::Result<Arc<Shared>> {
     SHARED.get().and_then(|w| w.upgrade()).ok_or_else(|| zbus::fdo::Error::Failed("starting".into()))
 }
 
+/// History, ClearHistory and SendTest are for NtfyCtrl itself: the message history and publishing
+/// with a topic's stored login are not for any program on the session bus. The caller must be the
+/// `ntfyctrl` window (which shows them only while unlocked) or `ntfyctrld --status`, from the same
+/// folder as this service. (A program running as you can still imitate that with effort; this
+/// stops the casual `busctl call`.)
+async fn own_caller(sh: &Shared, hdr: &zbus::message::Header<'_>) -> zbus::fdo::Result<()> {
+    let denied = || zbus::fdo::Error::AccessDenied("only NtfyCtrl itself may ask this".into());
+    let sender = hdr.sender().ok_or_else(denied)?.to_owned();
+    let dbus = zbus::fdo::DBusProxy::new(&sh.conn).await.map_err(|_| denied())?;
+    let pid = dbus.get_connection_unix_process_id(zbus::names::BusName::Unique(sender)).await.map_err(|_| denied())?;
+    let exe = std::fs::read_link(format!("/proc/{pid}/exe")).map_err(|_| denied())?;
+    let me = std::env::current_exe().map_err(|_| denied())?;
+    if same_program_folder(&exe, &me) { Ok(()) } else { Err(denied()) }
+}
+
+/// `caller` is `ntfyctrl` or `ntfyctrld` in the folder `me` runs from (a binary replaced by an
+/// update shows as "… (deleted)").
+fn same_program_folder(caller: &std::path::Path, me: &std::path::Path) -> bool {
+    let clean = |p: &std::path::Path| std::path::PathBuf::from(p.to_string_lossy().trim_end_matches(" (deleted)"));
+    let (caller, me) = (clean(caller), clean(me));
+    let name = caller.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    matches!(name, "ntfyctrl" | "ntfyctrld") && caller.parent().is_some() && caller.parent() == me.parent()
+}
+
 pub struct Api;
 
 #[interface(name = "com.vknxworks.NtfyCtrl1")]
@@ -89,22 +113,25 @@ impl Api {
         Ok(serde_json::to_string(&status(&sh).await).unwrap_or_default())
     }
 
-    async fn history(&self, limit: u32) -> zbus::fdo::Result<String> {
+    async fn history(&self, limit: u32, #[zbus(header)] hdr: zbus::message::Header<'_>) -> zbus::fdo::Result<String> {
         let sh = shared()?;
+        own_caller(&sh, &hdr).await?;
         let h: Vec<_> = sh.with(|i| i.history.iter().take(limit as usize).cloned().collect());
         Ok(serde_json::to_string(&h).unwrap_or_default())
     }
 
-    async fn clear_history(&self) -> zbus::fdo::Result<()> {
+    async fn clear_history(&self, #[zbus(header)] hdr: zbus::message::Header<'_>) -> zbus::fdo::Result<()> {
         let sh = shared()?;
+        own_caller(&sh, &hdr).await?;
         sh.with(|i| i.history.clear());
         changed(&sh).await;
         Ok(())
     }
 
     /// Publishes a test message to one of your own topics (with its login).
-    async fn send_test(&self, topic_id: String, message: String) -> zbus::fdo::Result<bool> {
+    async fn send_test(&self, topic_id: String, message: String, #[zbus(header)] hdr: zbus::message::Header<'_>) -> zbus::fdo::Result<bool> {
         let sh = shared()?;
+        own_caller(&sh, &hdr).await?;
         let Some(t) = common::load_topics().topics.into_iter().find(|t| t.id == topic_id) else { return Ok(false) };
         let sub = t.subscription();
         let url = format!("{}/{}", sub.server, sub.topic);
@@ -230,5 +257,22 @@ pub async fn print_status() -> i32 {
             let _ = writeln!(std::io::stdout(), "{{\"running\": false}}");
             3
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::same_program_folder;
+    use std::path::Path;
+
+    #[test]
+    fn only_ntfyctrl_from_the_same_folder() {
+        let me = Path::new("/usr/bin/ntfyctrld");
+        assert!(same_program_folder(Path::new("/usr/bin/ntfyctrl"), me));
+        assert!(same_program_folder(Path::new("/usr/bin/ntfyctrl (deleted)"), me));
+        assert!(same_program_folder(Path::new("/usr/bin/ntfyctrld"), Path::new("/usr/bin/ntfyctrld (deleted)")));
+        assert!(!same_program_folder(Path::new("/usr/bin/busctl"), me));
+        assert!(!same_program_folder(Path::new("/tmp/x/ntfyctrl"), me));
+        assert!(!same_program_folder(Path::new("/usr/bin/python3.12"), me));
     }
 }

@@ -126,10 +126,32 @@ fn main() -> glib::ExitCode {
         }
         _ => {}
     }
+    data::guard::harden_process();
     let _ = rt::rt();
+    // The app lock's state in the keyring and in the app's files are brought in line, off the start
+    // path (it asks the keyring). A lock that was taken off by deleting a file comes back on.
+    std::thread::spawn(|| {
+        if data::lock::reconcile() {
+            gtk::glib::MainContext::default().invoke(|| {
+                match ui::window::Window::current() {
+                    Some(w) => w.show_lock(),
+                    None => data::lock::lock(),
+                }
+            });
+        }
+    });
     gio::resources_register_include!("ntfyctrl.gresource").expect("bundled resources");
     let app = adw::Application::builder().application_id(app_id()).flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
     app.connect_startup(|app| {
+        // The phone locks its screen or goes to sleep: NtfyCtrl locks with it.
+        data::guard::on_screen_lock(|| {
+            if data::lock::enabled() {
+                match ui::window::Window::current() {
+                    Some(w) => w.show_lock(),
+                    None => data::lock::lock(),
+                }
+            }
+        });
         app::set(app);
         if let Some(display) = gtk::gdk::Display::default() {
             gtk::IconTheme::for_display(&display).add_resource_path("/com/vknxworks/NtfyCtrl/icons");

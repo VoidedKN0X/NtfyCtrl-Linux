@@ -216,5 +216,6 @@
  "{n} topics": "{n} Themen",
  "{n} topics of your own": "{n} eigene Themen",
 "Run in the background": "Im Hintergrund ausführen",
-"NtfyCtrl's small service delivers the notifications while the apps are closed and starts at login (a systemd user service). Off: it's stopped, and the Ctrl apps handle their own notifications again.": "Der kleine Dienst von NtfyCtrl stellt die Benachrichtigungen zu, während die Apps geschlossen sind, und startet bei der Anmeldung (ein systemd-Benutzerdienst). Aus: Er wird beendet, und die Ctrl-Apps kümmern sich wieder selbst um ihre Benachrichtigungen."
+"NtfyCtrl's small service delivers the notifications while the apps are closed and starts at login (a systemd user service). Off: it's stopped, and the Ctrl apps handle their own notifications again.": "Der kleine Dienst von NtfyCtrl stellt die Benachrichtigungen zu, während die Apps geschlossen sind, und startet bei der Anmeldung (ein systemd-Benutzerdienst). Aus: Er wird beendet, und die Ctrl-Apps kümmern sich wieder selbst um ihre Benachrichtigungen.",
+ "Couldn't show the screen lock prompt": "Displaysperre konnte nicht angezeigt werden"
 }

@@ -17,6 +17,8 @@ const LICENCE_URL: &str = "https://www.gnu.org/licenses/gpl-3.0.html";
 pub fn open_named(w: &Window, name: &str) {
     match name {
         "you" => w.push(&page(w)),
+        #[cfg(feature = "testhooks")]
+        "toast" => w.toast("A message that is long enough to wrap over two lines"),
         "settings" => w.push(&crate::ui::settings::page(w)),
         "settings:end" => {
             let p = crate::ui::settings::page(w);

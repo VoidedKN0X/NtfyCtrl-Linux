@@ -54,7 +54,8 @@ icon, title, body, buttons, sound and vibration, and a tap opens the app on the 
 - **The switch**: "Take over the Ctrl apps' notifications" in the window (or `ntfyctrl --handover
   on|off`). Off, every Ctrl app works alone as it always did.
 - The series' usual: Ctrl Tonal look with amber as its own colour, "Colour from wallpaper", Reduce
-  transparency, System/Light/Dark/Black, app lock with PIN (PBKDF2) and fingerprint (fprintd),
+  transparency, System/Light/Dark/Black, app lock with PIN (PBKDF2) and fingerprint (fprintd; it
+  also locks when the phone locks or sleeps, and "Forgot PIN?" asks for the phone's own password),
   settings backup and restore (never with logins), You page, English, Dutch, French and German.
 - `ntfyctrl --status` (or `ntfyctrld --status`): what the service is doing, as JSON.
 
@@ -67,7 +68,10 @@ The service notices the file (inotify) and subscribes. Its D-Bus interface `com.
 (name `com.vknxworks.NtfyCtrl.Daemon`, at `/com/vknxworks/NtfyCtrl`) has `Notify`, `Withdraw`,
 `Reload`, `CheckNow`, `Status`, `History`, `ClearHistory`, `SendTest`, `Resumed` and the `Changed`
 signal. The app side is one file, [`client/ntfyctrl.rs`](client/ntfyctrl.rs), copied unchanged into
-each app. A topic login (none of the Ctrl apps needs one today) would be a keyring item with
+each app. `History`, `ClearHistory` and `SendTest` answer only NtfyCtrl's own window and `ntfyctrld
+--status` from the same folder as the service (the message history and publishing with a stored login
+are not for every program on your session; a program running as you could still imitate NtfyCtrl with
+effort, so this stops casual access, not a determined one). A topic login (none of the Ctrl apps needs one today) would be a keyring item with
 `application = com.vknxworks.NtfyCtrl`, `kind = ntfy-auth` and the attributes the registration names;
 its secret is the whole Authorization header.
 
@@ -85,8 +89,8 @@ It installs in `/usr` with everything it needs, and updates with the rest of the
 
 ```
 sudo apk add gtk4.0 libadwaita gnome-keyring
-tar xzf NtfyCtrl-Linux-1.0.0-aarch64-alpine.tar.gz
-cd NtfyCtrl-Linux-1.0.0-aarch64-alpine
+tar xzf NtfyCtrl-Linux-<version>-aarch64-alpine.tar.gz
+cd NtfyCtrl-Linux-<version>-aarch64-alpine
 sh install.sh --enable
 ntfyctrl --handover on
 ```

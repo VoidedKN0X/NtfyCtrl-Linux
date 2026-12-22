@@ -214,5 +214,6 @@
 "{n} topic": "{n} Thema",
 "{n} topic of your own": "{n} eigenes Thema",
 "{n} topics": "{n} Themen",
-"{n} topics of your own": "{n} eigene Themen"
+"{n} topics of your own": "{n} eigene Themen",
+"Couldn't show the screen lock prompt": "Displaysperre konnte nicht angezeigt werden"
 }
