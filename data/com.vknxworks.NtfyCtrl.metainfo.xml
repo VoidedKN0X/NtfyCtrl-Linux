@@ -5,18 +5,42 @@
   <project_license>GPL-3.0-only</project_license>
   <name>NtfyCtrl</name>
   <summary>One small service for every ntfy notification of your Ctrl apps, and topics of your own</summary>
+  <summary xml:lang="nl">Eén kleine dienst voor elke ntfy-melding van je Ctrl-apps, en je eigen topics</summary>
+  <summary xml:lang="fr">Un petit service pour toutes les notifications ntfy de vos apps Ctrl, et vos propres sujets</summary>
+  <summary xml:lang="de">Ein kleiner Dienst für jede ntfy-Benachrichtigung deiner Ctrl-Apps, und eigene Themen</summary>
   <developer id="com.vknxworks">
     <name>VKNXWorks</name>
   </developer>
   <description>
     <p>NtfyCtrl is one small service for every ntfy notification of the Ctrl apps, plus a window to see what it does, read the latest messages and subscribe to ntfy topics of your own.</p>
+    <p xml:lang="nl">NtfyCtrl is één kleine dienst voor elke ntfy-melding van de Ctrl-apps, met een venster om te zien wat die doet, de laatste berichten te lezen en je op je eigen ntfy-topics te abonneren.</p>
+    <p xml:lang="fr">NtfyCtrl est un petit service pour toutes les notifications ntfy des apps Ctrl, avec une fenêtre pour voir ce qu'il fait, lire les derniers messages et vous abonner à vos propres sujets ntfy.</p>
+    <p xml:lang="de">NtfyCtrl ist ein kleiner Dienst für jede ntfy-Benachrichtigung der Ctrl-Apps, mit einem Fenster, das zeigt, was er tut, die neuesten Nachrichten anzeigt und eigene ntfy-Themen abonniert.</p>
     <p>With NtfyCtrl switched on, the other Ctrl apps no longer run in the background: one service of about 5 MB holds every ntfy subscription on one connection per server and wakes an app only when there is something for it to do.</p>
+    <p xml:lang="nl">Staat NtfyCtrl aan, dan draaien de andere Ctrl-apps niet meer op de achtergrond: één dienst van ongeveer 5 MB houdt elk ntfy-abonnement op één verbinding per server bij en wekt een app alleen als er iets te doen is.</p>
+    <p xml:lang="fr">Quand NtfyCtrl est activé, les autres apps Ctrl ne tournent plus en arrière-plan : un seul service d'environ 5 Mo tient tous les abonnements ntfy sur une connexion par serveur et ne réveille une app que si elle a quelque chose à faire.</p>
+    <p xml:lang="de">Ist NtfyCtrl eingeschaltet, laufen die anderen Ctrl-Apps nicht mehr im Hintergrund: Ein Dienst von etwa 5 MB hält alle ntfy-Abos über eine Verbindung pro Server und weckt eine App nur, wenn es etwas zu tun gibt.</p>
     <ul>
       <li>One connection per ntfy server</li>
+      <li xml:lang="nl">Eén verbinding per ntfy-server</li>
+      <li xml:lang="fr">Une connexion par serveur ntfy</li>
+      <li xml:lang="de">Eine Verbindung pro ntfy-Server</li>
       <li>Nothing missed, nothing twice</li>
+      <li xml:lang="nl">Niets gemist, niets dubbel</li>
+      <li xml:lang="fr">Rien de manqué, rien en double</li>
+      <li xml:lang="de">Nichts verpasst, nichts doppelt</li>
       <li>The apps' background checks on one timer</li>
+      <li xml:lang="nl">De achtergrondcontroles van de apps op één timer</li>
+      <li xml:lang="fr">Les vérifications en arrière-plan des apps sur un seul minuteur</li>
+      <li xml:lang="de">Die Hintergrundprüfungen der Apps auf einem Timer</li>
       <li>Topics of your own, with a history</li>
+      <li xml:lang="nl">Je eigen topics, met een geschiedenis</li>
+      <li xml:lang="fr">Vos propres sujets, avec un historique</li>
+      <li xml:lang="de">Eigene Themen mit Verlauf</li>
       <li>One switch to hand the apps over, or take them back</li>
+      <li xml:lang="nl">Eén schakelaar om de apps over te dragen of terug te nemen</li>
+      <li xml:lang="fr">Un seul interrupteur pour confier les apps, ou les reprendre</li>
+      <li xml:lang="de">Ein Schalter, um die Apps zu übergeben oder zurückzunehmen</li>
     </ul>
   </description>
   <launchable type="desktop-id">com.vknxworks.NtfyCtrl.desktop</launchable>

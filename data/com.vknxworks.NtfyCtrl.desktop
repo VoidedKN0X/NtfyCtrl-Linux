@@ -2,7 +2,13 @@
 Type=Application
 Name=NtfyCtrl
 GenericName=Notifications
+GenericName[nl]=Meldingen
+GenericName[fr]=Notifications
+GenericName[de]=Benachrichtigungen
 Comment=One small service for every ntfy notification of your Ctrl apps, and topics of your own
+Comment[nl]=Eén kleine dienst voor elke ntfy-melding van je Ctrl-apps, en je eigen topics
+Comment[fr]=Un petit service pour toutes les notifications ntfy de vos apps Ctrl, et vos propres sujets
+Comment[de]=Ein kleiner Dienst für jede ntfy-Benachrichtigung deiner Ctrl-Apps, und eigene Themen
 Exec=ntfyctrl
 Icon=com.vknxworks.NtfyCtrl
 Terminal=false
@@ -14,8 +20,14 @@ Actions=Topics;History;
 
 [Desktop Action Topics]
 Name=Topics
+Name[nl]=Topics
+Name[fr]=Sujets
+Name[de]=Themen
 Exec=ntfyctrl --tab topics
 
 [Desktop Action History]
 Name=History
+Name[nl]=Geschiedenis
+Name[fr]=Historique
+Name[de]=Verlauf
 Exec=ntfyctrl --tab history
