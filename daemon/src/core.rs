@@ -40,25 +40,15 @@ impl Progress {
 #[serde(default)]
 struct SavedState {
     progress: BTreeMap<String, Progress>,
-}
-
-/// When a check runs next, for the plan it was worked out from.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Slot {
-    pub at: i64,
-    /// "every/daily": a changed interval plans the check again.
-    pub plan: String,
-    /// The first check after login ran.
-    pub first_done: bool,
-    /// When it last ran (seconds; 0 never).
-    pub last: i64,
+    /// "<app id> <kind>": the day each daily check last ran for.
+    daily: BTreeMap<String, crate::schedule::Done>,
 }
 
 /// Per Ctrl app: counters for the status, the next background check.
 #[derive(Default, Clone)]
 pub struct AppRt {
     /// The next check of each kind ("" is the app's main check).
-    pub next: BTreeMap<String, Slot>,
+    pub next: BTreeMap<String, crate::schedule::Slot>,
     pub last_wake: i64,
     pub last_push_wake: i64,
     pub wakes: u32,
@@ -73,7 +63,9 @@ pub struct Inner {
     pub apps: BTreeMap<String, AppReg>,
     pub topics: Vec<Topic>,
     pub progress: BTreeMap<String, Progress>,
+    /// The state file has to be written.
     pub progress_dirty: bool,
+    pub daily_done: BTreeMap<String, crate::schedule::Done>,
     pub streams: BTreeMap<String, streams::Handle>,
     pub history: VecDeque<HistoryItem>,
     pub app_rt: HashMap<String, AppRt>,
@@ -139,7 +131,7 @@ impl Shared {
         let http = crate::streams::client()?;
         let (kick, _) = watch::channel(0u64);
         let saved: SavedState = std::fs::read(state_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        let inner = Inner { progress: saved.progress, online: true, ..Default::default() };
+        let inner = Inner { progress: saved.progress, daily_done: saved.daily, online: true, ..Default::default() };
         let sh = Arc::new(Shared { conn, inner: Mutex::new(inner), kick, resched: Notify::new(), reload_req: Notify::new(), started: common::now(), http });
         crate::api::attach(&sh).await;
         crate::notes::load(&sh);
@@ -202,7 +194,7 @@ impl Shared {
                 return None;
             }
             i.progress_dirty = false;
-            serde_json::to_vec(&SavedState { progress: i.progress.clone() }).ok()
+            serde_json::to_vec(&SavedState { progress: i.progress.clone(), daily: i.daily_done.clone() }).ok()
         });
         if let Some(d) = data {
             if let Err(e) = common::write_private(&state_file(), &d) {
@@ -335,7 +327,7 @@ mod tests {
         let mut i = Inner::default();
         assert!(i.accept("k", "m1", 1000));
         i.caught_up(&["k".into()], 3000);
-        let saved = serde_json::to_vec(&SavedState { progress: i.progress.clone() }).unwrap();
+        let saved = serde_json::to_vec(&SavedState { progress: i.progress.clone(), ..Default::default() }).unwrap();
         let back: SavedState = serde_json::from_slice(&saved).unwrap();
         assert_eq!(back.progress["k"].since(), 2940);
         assert_eq!(back.progress["k"].recent, i.progress["k"].recent);

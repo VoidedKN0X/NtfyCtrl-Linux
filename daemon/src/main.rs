@@ -15,6 +15,7 @@ mod core;
 mod log;
 mod notes;
 mod own;
+mod schedule;
 mod secrets;
 mod streams;
 mod system;
@@ -54,9 +55,9 @@ fn main() {
 
 async fn run(sh: Arc<core::Shared>) {
     system::spawn_watchers(&sh);
-    apps::spawn_scheduler(&sh);
     notes::spawn_listener(&sh);
     sh.reload().await;
+    schedule::spawn(&sh);
     apps::start_residents(&sh).await;
     log::info(&format!("ntfyctrld {VERSION} running as {}", ntfyctrl_common::bus_name()));
     // SIGTERM (systemctl stop, logout) ends the service; the on-screen notes are kept for the next start.

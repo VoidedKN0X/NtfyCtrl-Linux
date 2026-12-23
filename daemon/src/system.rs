@@ -2,6 +2,7 @@
 //! What the service reacts to, all event-driven (no polling):
 //! - the config folder (inotify): an app's registration or your topics changed;
 //! - NetworkManager: connectivity comes back or the network changes → reconnect every stream;
+//! - /etc/localtime (inotify): another time zone → the daily checks move with it;
 //! - logind PrepareForSleep(false): back from suspend → reconnect and catch up on checks.
 
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
@@ -57,6 +58,7 @@ fn spawn_inotify(sh: &Arc<Shared>) {
         let _ = std::fs::set_permissions(&cfg, std::fs::Permissions::from_mode(0o700));
         add_watch(fd.as_raw_fd(), &cfg);
         add_watch(fd.as_raw_fd(), &apps);
+        add_watch(fd.as_raw_fd(), std::path::Path::new("/etc"));
         // SAFETY: the inotify descriptor is ours alone and stays open while registered.
         let Ok(afd) = (unsafe { AsyncFd::register(fd) }) else { return };
         let mut buf = [0u8; 4096];
@@ -77,6 +79,9 @@ fn spawn_inotify(sh: &Arc<Shared>) {
                 let name = String::from_utf8_lossy(name).trim_end_matches('\0').to_string();
                 if name.ends_with(".json") || name == "handover" || name == "apps.d" {
                     relevant = true;
+                }
+                if name == "localtime" {
+                    crate::schedule::time_zone_changed(&sh);
                 }
                 off += 16 + len;
             }

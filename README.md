@@ -29,7 +29,8 @@ icon, title, body, buttons, sound and vibration, and a tap opens the app on the 
   from suspend (logind's PrepareForSleep), every stream reconnects at once.
 - **Background checks on one timer**: each app's interval is aligned to the clock (15-minute checks at
   :00, :15, …), so the phone wakes once for all apps, and checks that fell due during suspend run
-  right after the resume. Daily checks (PaperCtrl's 9:00 inbox reminder) use the local time.
+  right after the resume. Daily checks (BinCtrl's reminders, PaperCtrl's 9:00 inbox reminder) run at
+  their local time, never before it and once a day; when the phone was off or asleep they come later.
 - **Waking an app**: through its own GApplication on the session bus (the `ntfyctrl` action with the
   push or check as JSON). An app that isn't running is started with `--gapplication-service`: no
   window, and it ends by itself ten seconds after its check. Two apps start at a time.
