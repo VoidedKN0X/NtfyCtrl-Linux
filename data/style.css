@@ -138,7 +138,7 @@ headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
 .state-dot.on { background: var(--accent-bg-color); }
 .state-dot.warn { background: var(--ctrl-warning); }
 .state-dot.off { background: var(--error-color); }
-.stat-tile { background: var(--card-bg-color); border-radius: 22px; padding: 14px 16px; }
+.stat-tile { background: var(--card-bg-color); border-radius: 22px; padding: 14px 16px; padding-left: 0; padding-right: 0; }
 .stat-value { font-size: 19.5pt; font-weight: 700; letter-spacing: -0.6px; }
 .stat-label { font-family: monospace; font-size: 8.25pt; color: var(--ctrl-muted); }
 .chip { font-family: monospace; font-weight: 600; font-size: 8.25pt; border-radius: 999px; padding: 2px 8px; background: var(--ctrl-chip); color: var(--accent-color); }

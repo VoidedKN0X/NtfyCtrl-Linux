@@ -88,6 +88,7 @@ fn build(win: &Window, col: &gtk::Box, items: Vec<HistoryItem>, running: bool) {
         return;
     }
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
+    let mut opens = Vec::new();
     for i in shown {
         let own = topics.iter().find(|tp| key_of(tp) == i.key);
         let app = apps.iter().find(|a| a.app_id == i.app_id).map(|a| a.name.clone()).unwrap_or_else(|| i.app_id.rsplit('.').next().unwrap_or("").to_string());
@@ -116,10 +117,15 @@ fn build(win: &Window, col: &gtk::Box, items: Vec<HistoryItem>, running: bool) {
         b.append(&chips);
         let r = gtk::ListBoxRow::builder().child(&b).activatable(true).build();
         let (w, it, src) = (win.clone(), i.clone(), source.clone());
-        r.connect_activate(move |_| detail(&w, &it, &src));
+        opens.push(Box::new(move || detail(&w, &it, &src)) as Box<dyn Fn()>);
         list.append(&r);
     }
-    list.connect_row_activated(|_, r| r.emit_activate());
+    // (A tap only comes as the list's signal, and the row's own one leads back to it.)
+    list.connect_row_activated(move |_, r| {
+        if let Some(open) = opens.get(r.index().max(0) as usize) {
+            open();
+        }
+    });
     col.append(&list);
     col.append(&label(t("Kept in memory only, never on disk: the latest 200 messages, until NtfyCtrl's service restarts."), &["field-note"]));
     let w = win.clone();
