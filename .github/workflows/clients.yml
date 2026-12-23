@@ -1,0 +1,31 @@
+name: Client copies
+
+# Is the copy of client/ntfyctrl.rs in every Ctrl app one of this repository's versions, and the
+# current one? See scripts/check-clients.sh. Apart from the tests, so it never holds up a release.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "client/**"
+      - "scripts/check-clients.sh"
+      - ".github/workflows/clients.yml"
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  clients:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Compare the copies
+        run: sh scripts/check-clients.sh
