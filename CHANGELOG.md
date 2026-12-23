@@ -4,6 +4,10 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.10 (2026-12-23)
+
+Daily reminders of your apps no longer come too early and get lost: a daily check never runs before its time and once a day, and it is tried again when the app couldn't be started.
+
 ## v1.0.9 (2026-12-23)
 
 The app lock's settings now say correctly that your phone checks the fingerprint.
