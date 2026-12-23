@@ -113,7 +113,7 @@
 "Off: NtfyCtrl stops listening to this topic": "Uit: NtfyCtrl luistert niet meer naar dit onderwerp",
 "On": "Aan",
 "One connection per ntfy server, whatever the number of topics. After a network change or a resume NtfyCtrl reconnects at once and asks for what it missed, so nothing is lost or shown twice.": "Eén verbinding per ntfy-server, hoeveel onderwerpen er ook zijn. Na een netwerkwissel of het ontwaken verbindt NtfyCtrl meteen opnieuw en vraagt wat het gemist heeft, zodat niets verloren gaat of dubbel verschijnt.",
-"Only strong biometrics such as your fingerprint, checked by the phone's secure hardware. The PIN is still needed after a restart and every 72 hours.": "Alleen sterke biometrie zoals je vingerafdruk, gecontroleerd door de beveiligde hardware van je telefoon. De pincode blijft nodig na een herstart en om de 72 uur.",
+"Your fingerprint, checked by the phone itself. The PIN is still needed after a restart and every 72 hours.": "Je vingerafdruk, gecontroleerd door de telefoon zelf. De pincode blijft nodig na een herstart en om de 72 uur.",
 "Only when the app restarts": "Alleen als de app opnieuw start",
 "Only {topic}": "Alleen {topic}",
 "Open link": "Link openen",

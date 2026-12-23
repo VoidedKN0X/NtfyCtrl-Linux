@@ -113,7 +113,7 @@
  "Off: NtfyCtrl stops listening to this topic": "Désactivé : NtfyCtrl n'écoute plus ce sujet",
  "On": "Activé",
  "One connection per ntfy server, whatever the number of topics. After a network change or a resume NtfyCtrl reconnects at once and asks for what it missed, so nothing is lost or shown twice.": "Une connexion par serveur ntfy, quel que soit le nombre de sujets. Après un changement de réseau ou une reprise, NtfyCtrl se reconnecte aussitôt et demande ce qu'il a manqué : rien n'est perdu ni affiché deux fois.",
- "Only strong biometrics such as your fingerprint, checked by the phone's secure hardware. The PIN is still needed after a restart and every 72 hours.": "Uniquement la biométrie forte comme votre empreinte digitale, vérifiée par le matériel sécurisé du téléphone. Le code PIN reste nécessaire après un redémarrage et toutes les 72 heures.",
+ "Your fingerprint, checked by the phone itself. The PIN is still needed after a restart and every 72 hours.": "Votre empreinte, vérifiée par le téléphone lui-même. Le code PIN reste nécessaire après un redémarrage et toutes les 72 heures.",
  "Only when the app restarts": "Seulement au redémarrage de l’appli",
  "Only {topic}": "Seulement {topic}",
  "Open link": "Ouvrir le lien",
