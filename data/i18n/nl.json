@@ -215,5 +215,8 @@
 "{n} topic of your own": "{n} eigen onderwerp",
 "{n} topics": "{n} onderwerpen",
 "{n} topics of your own": "{n} eigen onderwerpen",
-"Couldn't show the screen lock prompt": "De schermvergrendeling kon niet getoond worden"
+"Couldn't show the screen lock prompt": "De schermvergrendeling kon niet getoond worden",
+"This phone's keyring didn't answer, so the PIN couldn't be checked. Try again.": "De sleutelbos van deze telefoon antwoordde niet, dus de pincode kon niet worden gecontroleerd. Probeer het opnieuw.",
+"This phone's keyring didn't answer, so the lock is still on. Try again.": "De sleutelbos van deze telefoon antwoordde niet, dus de vergrendeling staat nog aan. Probeer het opnieuw.",
+"What this phone kept to check your PIN with is gone, so no PIN can be checked. Your PIN isn't wrong. \"Forgot PIN?\" starts over.": "Wat deze telefoon bewaarde om je pincode mee te controleren is weg, dus geen enkele pincode kan nog worden gecontroleerd. Je pincode is niet fout. Met \"Pincode vergeten?\" begin je opnieuw."
 }
