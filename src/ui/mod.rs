@@ -11,6 +11,7 @@ pub mod soak;
 pub mod frametest;
 pub mod history;
 pub mod home;
+pub mod cover;
 pub mod lock;
 pub mod overview;
 pub mod settings;

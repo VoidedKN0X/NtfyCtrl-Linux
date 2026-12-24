@@ -37,7 +37,8 @@ impl Window {
         let nav = adw::NavigationView::new();
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&nav));
-        let win = adw::ApplicationWindow::builder().application(app).title("NtfyCtrl").default_width(400).default_height(800).width_request(360).height_request(294).content(&toasts).build();
+        let win = adw::ApplicationWindow::builder().application(app).title("NtfyCtrl").default_width(400).default_height(800).width_request(360).height_request(294).build();
+        crate::ui::cover::install(&win, &toasts);
         if crate::test_mode() {
             win.set_title(Some("NtfyCtrl (test)"));
         }
@@ -125,20 +126,12 @@ impl Window {
     }
 
     pub fn show_lock(&self) {
-        if self.0.nav.visible_page().and_then(|p| p.tag()).as_deref() == Some("lock") {
+        if crate::ui::cover::shown(&self.0.win) {
             return;
         }
         lock::lock();
         crate::events::emit(&crate::events::Event::Lock);
-        let mut dialog = self.0.win.visible_dialog();
-        while let Some(d) = dialog {
-            d.force_close();
-            dialog = self.0.win.visible_dialog();
-        }
-        // Pages that showed messages or topics go.
-        if let Some(h) = self.0.nav.find_page("home") {
-            self.0.nav.pop_to_page(&h);
-        }
+        // Pages and dialogs stay, with what was typed: the cover hides them.
         crate::ui::lock::lock_screen(self);
     }
 

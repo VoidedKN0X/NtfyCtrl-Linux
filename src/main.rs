@@ -199,6 +199,10 @@ pub fn activate(app: &adw::Application, pending: Option<ui::window::Pending>) {
             return;
         }
     };
+    // Locked before it's on the screen again, not once it is.
+    if data::lock::needs_unlock() {
+        w.show_lock();
+    }
     w.present();
     if let Some(p) = pending {
         w.open(p);

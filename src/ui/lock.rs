@@ -11,6 +11,7 @@ use gtk::glib;
 use crate::data::lock::{self, PinResult, PIN_MAX, PIN_MIN};
 use crate::i18n::{f, t};
 use crate::rt;
+use crate::ui::cover::own;
 use crate::ui::widgets::*;
 use crate::ui::window::Window;
 
@@ -211,14 +212,11 @@ fn refused(r: PinResult) -> &'static str {
 
 /// The lock screen over the whole window, until the PIN or a fingerprint unlocks it.
 pub fn lock_screen(win: &Window) {
-    let page_cell: Rc<RefCell<Option<adw::NavigationPage>>> = Rc::new(RefCell::new(None));
     let done = {
-        let (w, pc) = (win.clone(), page_cell.clone());
+        let w = win.clone();
         Rc::new(move || {
             lock::unlocked();
-            if let Some(p) = pc.borrow().as_ref() {
-                close_page(w.nav(), p);
-            }
+            crate::ui::cover::hide(w.widget());
             w.unlocked();
         })
     };
@@ -267,43 +265,51 @@ pub fn lock_screen(win: &Window) {
     pad_cell.replace(Some(p.clone()));
     p.set_message(if lock::fingerprint_enabled() && lock::pin_required() { t("Enter your PIN. It's needed after a restart and every 72 hours.") } else { t("Enter your PIN") }, false);
     let w = win.clone();
-    p.bottom.append(&flat(t("Forgot PIN?"), move |_| forgot(&w)));
+    let pc = pad_cell.clone();
+    p.bottom.append(&flat(t("Forgot PIN?"), move |_| forgot(&w, pc.borrow().clone())));
     if lock::lockout_remaining() > 0 {
         lockout_ticker(&p);
     }
-    let page = adw::NavigationPage::builder().title(t("Locked")).tag("lock").child(&scrolled(&p.root)).can_pop(false).build();
-    page_cell.replace(Some(page.clone()));
-    win.nav().push(&page);
+    crate::ui::cover::show(win.widget(), &scrolled(&p.root));
     p.root.grab_focus();
     if let Some(fp) = fingerprint {
         glib::idle_add_local_once(move || fp());
     }
 }
 
+/// What went wrong, on the lock itself (the app's own messages are hidden with it).
+fn say(pad: &Option<Rc<Pad>>, text: &str) {
+    if let Some(p) = pad {
+        p.set_message(text, true);
+    }
+}
+
 /// "Forgot PIN?": nothing is encrypted with the PIN (the topics' logins are in the keyring for the
 /// service), so the lock simply goes off. (There is no API to ask for the phone's own screen lock
 /// first; see the README.)
-fn forgot(win: &Window) {
+fn forgot(win: &Window, pad: Option<Rc<Pad>>) {
     let w = win.clone();
-    confirm(win.widget(), t("Forgot your PIN?"), t("The PIN can't be recovered. NtfyCtrl will turn the app lock off; your topics, their logins and the history stay."), t("Reset"), true, move || {
+    own(|| confirm(win.widget(), t("Forgot your PIN?"), t("The PIN can't be recovered. NtfyCtrl will turn the app lock off; your topics, their logins and the history stay."), t("Reset"), true, move || {
         let w2 = w.clone();
+        let pad = pad.clone();
         rt::spawn_local(async move {
             // The phone's own password, through its polkit prompt: without it anyone holding the
             // unlocked phone could take the app lock off here (everything else stays).
             if !crate::data::guard::phone_password().await {
-                w2.toast(t("Couldn't show the screen lock prompt"));
+                say(&pad, t("Couldn't show the screen lock prompt"));
                 return;
             }
             if !rt::run(lock::reset()).await {
-                w2.toast(t("This phone's keyring didn't answer, so the lock is still on. Try again."));
+                say(&pad, t("This phone's keyring didn't answer, so the lock is still on. Try again."));
                 return;
             }
             lock::unlocked();
             crate::events::emit(&crate::events::Event::Lock);
             w2.unlocked();
             w2.show_main();
+            crate::ui::cover::hide(w2.widget());
         });
-    });
+    }));
 }
 
 fn flow_page(win: &Window, title: &str, intro: String, verify_current: bool, verify_only: bool, finish: Rc<dyn Fn(String) -> std::pin::Pin<Box<dyn std::future::Future<Output = bool>>>>) {
