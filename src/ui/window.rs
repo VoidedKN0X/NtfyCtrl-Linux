@@ -50,8 +50,11 @@ impl Window {
             let Some(me) = Window::current() else { return };
             if !w.is_active() {
                 lock::left_app();
-            } else if lock::needs_unlock() {
-                me.show_lock();
+            } else {
+                if lock::needs_unlock() {
+                    me.show_lock();
+                }
+                lock::here();
             }
         });
         crate::ui::release::watch(&win, &nav);

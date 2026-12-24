@@ -3,6 +3,7 @@
 //! settings file for backing up.
 
 pub mod auth;
+pub mod away;
 pub mod backup;
 pub mod guard;
 pub mod lock;
