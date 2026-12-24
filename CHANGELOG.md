@@ -4,6 +4,10 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.11 (2026-12-24)
+
+With the app lock on, opening the menu of a text field no longer locks the app. When the phone's keyring doesn't answer, the lock screen says so instead of calling a right PIN wrong. The app's description in Dutch, French and German.
+
 ## v1.0.10 (2026-12-23)
 
 Daily reminders of your apps no longer come too early and get lost: a daily check never runs before its time and once a day, and it is tried again when the app couldn't be started.

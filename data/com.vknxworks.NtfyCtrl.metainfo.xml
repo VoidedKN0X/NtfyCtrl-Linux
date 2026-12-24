@@ -82,6 +82,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.11" date="2026-12-24">
+      <description>
+        <p>With the app lock on, opening the menu of a text field no longer locks the app. When the phone's keyring doesn't answer, the lock screen says so instead of calling a right PIN wrong. The app's description in Dutch, French and German.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/NtfyCtrl-Linux/releases/tag/v1.0.11</url>
+    </release>
     <release version="1.0.10" date="2026-12-23">
       <description>
         <p>Daily reminders of your apps no longer come too early and get lost: a daily check never runs before its time and once a day, and it is tried again when the app couldn't be started.</p>
