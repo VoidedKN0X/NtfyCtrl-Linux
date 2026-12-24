@@ -4,6 +4,10 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.12 (2026-12-25)
+
+What you typed stays when NtfyCtrl locks: a half-filled topic was lost before. Open pages and windows are hidden while the app is locked and come back when you unlock it.
+
 ## v1.0.11 (2026-12-24)
 
 With the app lock on, opening the menu of a text field no longer locks the app. When the phone's keyring doesn't answer, the lock screen says so instead of calling a right PIN wrong. The app's description in Dutch, French and German.
