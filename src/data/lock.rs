@@ -163,9 +163,9 @@ impl Record for LockState {
 
 /// lock.json (lockstate.rs).
 static FILE: LazyLock<LockFile<LockState>> = LazyLock::new(|| {
-    // Data from before: the settings, or anything else in the app's folder.
+    // Data from before: the settings, your topics, or anything else in the app's folder.
     let others = |d: std::fs::ReadDir| d.flatten().any(|e| !e.file_name().to_string_lossy().starts_with("lock.json"));
-    let used = state_path().parent().and_then(|d| std::fs::read_dir(d).ok()).is_some_and(others) || ntfyctrl_common::settings_file().symlink_metadata().is_ok();
+    let used = state_path().parent().and_then(|d| std::fs::read_dir(d).ok()).is_some_and(others) || [ntfyctrl_common::settings_file(), ntfyctrl_common::topics_file()].iter().any(|p| p.symlink_metadata().is_ok());
     LockFile::new(state_path(), None, used, || gtk::glib::monotonic_time() / 1000, boot_id)
 });
 
