@@ -106,7 +106,7 @@ pub fn save(_sh: &Shared) {
         trim(s);
         serde_json::to_vec(&*s).ok()
     }) {
-        let _ = common::write_private(&file(), &b);
+        let _ = common::intact::write(&file(), &b);
     }
 }
 

@@ -266,22 +266,40 @@ pub fn save_topics(t: &Topics) -> std::io::Result<()> {
 }
 
 pub fn load_apps() -> Vec<AppReg> {
+    load_apps_checked().0
+}
+
+/// The apps, and whether every registration could be read. When not, an app that isn't in the list may still
+/// be handed over: nothing of it is forgotten.
+pub fn load_apps_checked() -> (Vec<AppReg>, bool) {
+    apps_in(&apps_dir())
+}
+
+fn apps_in(dir: &std::path::Path) -> (Vec<AppReg>, bool) {
     let mut out = vec![];
-    let Ok(rd) = std::fs::read_dir(apps_dir()) else { return out };
-    for e in rd.flatten() {
+    let mut all = true;
+    let rd = match std::fs::read_dir(dir) {
+        Ok(rd) => rd,
+        Err(e) => return (out, e.kind() == std::io::ErrorKind::NotFound),
+    };
+    for e in rd {
+        let Ok(e) = e else {
+            all = false;
+            continue;
+        };
         let p = e.path();
         if p.extension().and_then(|x| x.to_str()) != Some("json") {
             continue;
         }
-        if let Some(r) = std::fs::read(&p).ok().and_then(|b| serde_json::from_slice::<AppReg>(&b).ok()) {
+        match std::fs::read(&p).ok().and_then(|b| serde_json::from_slice::<AppReg>(&b).ok()) {
             // The file name must be the app id: one app can't speak for another.
-            if p.file_stem().and_then(|s| s.to_str()) == Some(r.app_id.as_str()) && app_id_ok(&r.app_id) {
-                out.push(r);
-            }
+            Some(r) if p.file_stem().and_then(|s| s.to_str()) == Some(r.app_id.as_str()) && app_id_ok(&r.app_id) => out.push(r),
+            Some(_) => {}
+            None => all = false,
         }
     }
     out.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
-    out
+    (out, all)
 }
 
 /// Only the Ctrl series hands over: com.vknxworks.<Name>[.Test]
@@ -365,6 +383,26 @@ pub fn now() -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_registration_that_cant_be_read_is_known() {
+        let d = std::env::temp_dir().join(format!("ntfyctrl-apps-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        assert!(apps_in(&d).1, "no folder: no apps");
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("com.vknxworks.ArrCtrl.json"), r#"{"app_id": "com.vknxworks.ArrCtrl", "name": "ArrCtrl"}"#).unwrap();
+        // Another app's name: left out, but it was read.
+        std::fs::write(d.join("com.vknxworks.PaperCtrl.json"), r#"{"app_id": "com.vknxworks.ArrCtrl"}"#).unwrap();
+        let (apps, all) = apps_in(&d);
+        assert!(apps.len() == 1 && all);
+        std::fs::write(d.join("com.vknxworks.ProxCtrl.json"), "{\"app_id").unwrap();
+        let (apps, all) = apps_in(&d);
+        assert!(apps.len() == 1 && !all);
+        std::fs::remove_dir_all(&d).unwrap();
+        std::fs::write(&d, "").unwrap();
+        assert!(!apps_in(&d).1, "a folder that can't be listed");
+        std::fs::remove_file(&d).unwrap();
+    }
 
     #[test]
     fn endpoints() {

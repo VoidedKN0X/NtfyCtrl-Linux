@@ -88,6 +88,18 @@ pub struct Shared {
 }
 
 impl Inner {
+    /// Forgets topics nobody listens to any more; none when not [every_topic] is known.
+    fn forget_unused(&mut self, keys: &[(String, i64)], every_topic: bool) {
+        if !every_topic {
+            return;
+        }
+        let before = self.progress.len();
+        self.progress.retain(|k, _| keys.iter().any(|(x, _)| x == k));
+        if self.progress.len() != before {
+            self.progress_dirty = true;
+        }
+    }
+
     /// Whether a message is new for its topic; remembers it when it is. A message the server sends
     /// again after a reconnect (same id), one without an id, or one older than the newest seen is not.
     pub fn accept(&mut self, key: &str, id: &str, time: i64) -> bool {
@@ -148,8 +160,11 @@ impl Shared {
     /// Reads the config folder again and brings the streams, residents and checks in line.
     pub async fn reload(self: &Arc<Self>) {
         let handover = common::handover_file().exists();
-        let apps: BTreeMap<String, AppReg> = if handover { common::load_apps().into_iter().filter(|a| a.enabled).map(|a| (a.app_id.clone(), a)).collect() } else { BTreeMap::new() };
+        let (apps, every_app) = if handover { common::load_apps_checked() } else { (vec![], true) };
+        let apps: BTreeMap<String, AppReg> = apps.into_iter().filter(|a| a.enabled).map(|a| (a.app_id.clone(), a)).collect();
         let topics: Vec<Topic> = common::load_topics().topics.into_iter().filter(|t| t.enabled && common::topic_ok(&t.topic) && !t.server.trim().is_empty()).collect();
+        // (Asked after reading: a list that couldn't be read says nothing about what isn't in it.)
+        let every_topic = every_app && common::intact::complete(&common::topics_file());
         let now = common::now();
         self.with(|i| {
             i.handover = handover;
@@ -169,12 +184,7 @@ impl Shared {
                     i.progress_dirty = true;
                 }
             }
-            // Forget topics nobody listens to any more.
-            let before = i.progress.len();
-            i.progress.retain(|k, _| keys.iter().any(|(x, _)| x == k));
-            if i.progress.len() != before {
-                i.progress_dirty = true;
-            }
+            i.forget_unused(&keys, every_topic);
             for id in apps.keys() {
                 i.app_rt.entry(id.clone()).or_default();
             }
@@ -199,7 +209,7 @@ impl Shared {
             serde_json::to_vec(&SavedState { progress: i.progress.clone(), daily: i.daily_done.clone() }).ok()
         });
         if let Some(d) = data {
-            if let Err(e) = common::write_private(&state_file(), &d) {
+            if let Err(e) = common::intact::write(&state_file(), &d) {
                 log::warn(&format!("can't save the topics' progress: {e}"));
             }
         }
@@ -260,6 +270,17 @@ pub mod anyhow_lite {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_topic_is_only_forgotten_when_every_topic_is_known() {
+        let mut i = Inner::default();
+        assert!(i.accept("a", "m1", 100) && i.accept("b", "m1", 100));
+        i.progress_dirty = false;
+        i.forget_unused(&[], false);
+        assert!(i.progress.len() == 2 && !i.progress_dirty);
+        i.forget_unused(&[("a".into(), 0)], true);
+        assert!(i.progress.len() == 1 && i.progress.contains_key("a") && i.progress_dirty);
+    }
 
     #[test]
     fn a_message_is_taken_once() {
