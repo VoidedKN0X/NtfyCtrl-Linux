@@ -83,6 +83,8 @@ pub struct Shared {
     pub reload_req: Notify,
     pub started: i64,
     pub http: reqwest::Client,
+    /// For everything that isn't a GET.
+    pub changes: reqwest::Client,
 }
 
 impl Inner {
@@ -128,11 +130,11 @@ impl Inner {
 impl Shared {
     pub async fn start() -> anyhow_lite::Result<Arc<Shared>> {
         let conn = crate::api::serve().await?;
-        let http = crate::streams::client()?;
+        let (http, changes) = crate::streams::clients()?;
         let (kick, _) = watch::channel(0u64);
-        let saved: SavedState = std::fs::read(state_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        let saved: SavedState = common::intact::load(&state_file());
         let inner = Inner { progress: saved.progress, daily_done: saved.daily, online: true, ..Default::default() };
-        let sh = Arc::new(Shared { conn, inner: Mutex::new(inner), kick, resched: Notify::new(), reload_req: Notify::new(), started: common::now(), http });
+        let sh = Arc::new(Shared { conn, inner: Mutex::new(inner), kick, resched: Notify::new(), reload_req: Notify::new(), started: common::now(), http, changes });
         crate::api::attach(&sh).await;
         crate::notes::load(&sh);
         Ok(sh)

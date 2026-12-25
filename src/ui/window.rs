@@ -7,6 +7,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::glib;
 
+use crate::i18n::t;
 use crate::data::lock;
 
 /// Something to do once NtfyCtrl is unlocked.
@@ -92,7 +93,7 @@ impl Window {
         let toast = adw::Toast::new("");
         // Fewer characters a line when the text is large, or the message is measured wider than the screen,
         // too low for its lines, and the first and last line are cut off.
-        let chars = (34.0 * 98304.0 / gtk::Settings::default().map_or(98304, |s| s.gtk_xft_dpi()).max(98304) as f64) as i32;
+        let chars = (30.0 * 98304.0 / gtk::Settings::default().map_or(98304, |s| s.gtk_xft_dpi()).max(98304) as f64) as i32;
         let label = gtk::Label::builder().label(t).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).max_width_chars(chars).justify(gtk::Justification::Center).build();
         toast.set_custom_title(Some(&label));
         toast.set_timeout(4);
@@ -108,6 +109,7 @@ impl Window {
         if lock::enabled() && lock::is_locked() {
             self.show_lock();
         }
+        tell_unreadable(&self.0.win);
         // Long runs and large text (NTFYCTRL_TEST_SOAK, NTFYCTRL_TEST_FONT / CTRL_FONT_SCALE).
         #[cfg(feature = "testhooks")]
         {
@@ -172,4 +174,17 @@ impl Window {
             }
         }
     }
+}
+
+/// Says once what of the app's own files couldn't be read.
+/// Not behind the app lock: the note stays until it is unlocked (lock.rs asks again then).
+pub fn tell_unreadable(win: &adw::ApplicationWindow) {
+    if crate::ui::cover::shown(win) {
+        return;
+    }
+    crate::ui::unreadable::tell(win, &[
+        (ntfyctrl_common::settings_file(), t("Settings: some are back to what they were at the start. Check them.")),
+        (ntfyctrl_common::topics_file(), t("Topics: some may be missing. Add them again.")),
+        (crate::data::lock::lost_file(), t("App lock: what it saved was damaged, so the lock is off now. Set a PIN again.")),
+    ]);
 }

@@ -7,6 +7,9 @@ pub mod away;
 pub mod backup;
 pub mod guard;
 pub mod lock;
+#[allow(dead_code)]
+pub mod lockstate;
+pub(crate) use crate::intact;
 pub mod settings;
 
 /// ~/.local/share/ntfyctrl (the app lock's state).

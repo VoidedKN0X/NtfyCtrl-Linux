@@ -49,6 +49,8 @@ pub fn parse(text: &str) -> Result<Contents, BackupError> {
 }
 
 pub struct Restored {
+    /// False: the topics couldn't be written (a full phone).
+    pub saved: bool,
     pub topics_added: usize,
     pub topics_kept: usize,
 }
@@ -82,6 +84,6 @@ pub fn restore(c: &Contents) -> Restored {
         mine.topics.push(n);
         added += 1;
     }
-    let _ = common::save_topics(&mine);
-    Restored { topics_added: added, topics_kept: kept }
+    let saved = added == 0 || common::save_topics(&mine).is_ok();
+    Restored { saved, topics_added: added, topics_kept: kept }
 }

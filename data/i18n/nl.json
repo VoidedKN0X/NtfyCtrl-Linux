@@ -43,7 +43,7 @@
 "Couldn't save the file": "Het bestand kon niet worden opgeslagen",
 "Couldn't save the login in the keyring": "Kon de login niet in de sleutelbos bewaren",
 "Couldn't save the topic": "Kon het onderwerp niet bewaren",
-"Couldn't send it. Is the server reachable, and the login right?": "Kon het niet versturen. Is de server bereikbaar en klopt de login?",
+"Couldn't send it. Is the server reachable, and are its address and the login right?": "Kon het niet versturen. Is de server bereikbaar, en kloppen het adres en de login?",
 "Couldn't set up fingerprint unlock": "Ontgrendelen met vingerafdruk instellen is niet gelukt",
 "Couldn't start the service": "Kon de dienst niet starten",
 "Couldn't unlock with your fingerprint. Use your PIN.": "Ontgrendelen met je vingerafdruk is niet gelukt. Gebruik je pincode.",
@@ -218,5 +218,15 @@
 "Couldn't show the screen lock prompt": "De schermvergrendeling kon niet getoond worden",
 "This phone's keyring didn't answer, so the PIN couldn't be checked. Try again.": "De sleutelbos van deze telefoon antwoordde niet, dus de pincode kon niet worden gecontroleerd. Probeer het opnieuw.",
 "This phone's keyring didn't answer, so the lock is still on. Try again.": "De sleutelbos van deze telefoon antwoordde niet, dus de vergrendeling staat nog aan. Probeer het opnieuw.",
-"What this phone kept to check your PIN with is gone, so no PIN can be checked. Your PIN isn't wrong. \"Forgot PIN?\" starts over.": "Wat deze telefoon bewaarde om je pincode mee te controleren is weg, dus geen enkele pincode kan nog worden gecontroleerd. Je pincode is niet fout. Met \"Pincode vergeten?\" begin je opnieuw."
+"What this phone kept to check your PIN with is gone, so no PIN can be checked. Your PIN isn't wrong. \"Forgot PIN?\" starts over.": "Wat deze telefoon bewaarde om je pincode mee te controleren is weg, dus geen enkele pincode kan nog worden gecontroleerd. Je pincode is niet fout. Met \"Pincode vergeten?\" begin je opnieuw.",
+"Waiting for the keyring": "Wachten op de sleutelbos",
+"It isn't clear whether the app lock is on, because its file couldn't be read. This phone's keyring knows, and NtfyCtrl goes on by itself as soon as it answers.": "Het is niet duidelijk of de app-vergrendeling aanstaat, omdat het bestand ervan niet gelezen kon worden. De sleutelbos van deze telefoon weet het, en NtfyCtrl gaat vanzelf verder zodra die antwoordt.",
+"Unlocked, but this couldn't be saved. Is this phone's storage full?": "Ontgrendeld, maar dit kon niet worden opgeslagen. Is de opslag van deze telefoon vol?",
+"App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "App-vergrendeling: wat ervan was opgeslagen, was beschadigd, dus de vergrendeling staat nu uit. Stel opnieuw een pincode in.",
+"Something saved couldn't be read": "Iets dat was opgeslagen kon niet gelezen worden",
+"What couldn't be read was not deleted.": "Wat niet gelezen kon worden, is niet verwijderd.",
+"Try again": "Opnieuw proberen",
+"Settings: some are back to what they were at the start. Check them.": "Instellingen: sommige staan weer zoals in het begin. Kijk ze na.",
+"Topics: some may be missing. Add them again.": "Onderwerpen: er kunnen er ontbreken. Voeg ze opnieuw toe.",
+"This couldn't be saved. Is this phone's storage full?": "Dit kon niet worden opgeslagen. Is de opslag van deze telefoon vol?"
 }

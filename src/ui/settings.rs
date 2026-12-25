@@ -253,6 +253,10 @@ fn restore_question(win: &Window, c: backup::Contents) {
             crate::daemon::reload();
             events::emit(&Event::Topics);
             events::emit(&Event::Settings);
+            if !r.saved {
+                w.toast(t("This couldn't be saved. Is this phone's storage full?"));
+                return;
+            }
             w.toast(&f("Settings restored. Topics added: {added} (already here: {kept}).", &[("added", &r.topics_added), ("kept", &r.topics_kept)]));
         });
     });

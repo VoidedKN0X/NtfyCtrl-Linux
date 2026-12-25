@@ -31,7 +31,8 @@ impl Drop for Handle {
     }
 }
 
-pub fn client() -> anyhow_lite::Result<reqwest::Client> {
+/// For the streams, and for everything that isn't a GET.
+pub fn clients() -> anyhow_lite::Result<(reqwest::Client, reqwest::Client)> {
     let mut roots = rustls::RootCertStore::empty();
     let native = rustls_native_certs::load_native_certs();
     for c in native.certs {
@@ -45,13 +46,25 @@ pub fn client() -> anyhow_lite::Result<reqwest::Client> {
         .map_err(|e| anyhow_lite::Error(e.to_string()))?
         .with_root_certificates(roots)
         .with_no_client_auth();
-    Ok(reqwest::Client::builder()
+    Ok((base(cfg.clone()).build()?, changes(base(cfg)).build()?))
+}
+
+/// After 301, 302 or 303 a change goes on as a GET: its "200 OK" would only say that the page is there. After 307
+/// and 308 it goes on as it is, on the same server.
+fn changes(b: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
+    b.redirect(reqwest::redirect::Policy::custom(|a| {
+        let same = a.previous().first().is_some_and(|f| f.origin() == a.url().origin());
+        if same && a.previous().len() <= 5 && matches!(a.status().as_u16(), 307 | 308) { a.follow() } else { a.error("the server sent this on to another address") }
+    }))
+}
+
+fn base(cfg: rustls::ClientConfig) -> reqwest::ClientBuilder {
+    reqwest::Client::builder()
         .use_preconfigured_tls(cfg)
         .user_agent(concat!("NtfyCtrl/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(20))
         // Streams are long; pooled idle connections would only hold sockets open.
         .pool_max_idle_per_host(0)
-        .build()?)
 }
 
 fn group_key(server: &str, auth: &Option<AuthRef>) -> String {
@@ -257,6 +270,39 @@ async fn on_event(sh: &Arc<Shared>, key: &str, server: &str, keys: &[String], v:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn a_change_that_would_go_on_as_a_get_isnt_done() {
+        use reqwest::Method;
+        use std::io::{Read, Write};
+        let moved = |status: u16| {
+            let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let (at, seen) = (l.local_addr().unwrap(), Arc::new(std::sync::Mutex::new(vec![])));
+            let log = seen.clone();
+            std::thread::spawn(move || {
+                for mut c in l.incoming().flatten() {
+                    let mut b = [0u8; 4096];
+                    let n = c.read(&mut b).unwrap_or(0);
+                    let line = String::from_utf8_lossy(&b[..n]).lines().next().unwrap_or("").replace(" HTTP/1.1", "");
+                    let head = if line.ends_with("/old") { format!("{status} Moved\r\nLocation: /new") } else { "200 OK".into() };
+                    log.lock().unwrap().push(line);
+                    let _ = write!(c, "HTTP/1.1 {head}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                }
+            });
+            (format!("http://{at}/old"), seen)
+        };
+        let (_, c) = clients().unwrap();
+        for status in [301, 302, 303] {
+            for m in [Method::DELETE, Method::POST, Method::PUT] {
+                let (url, seen) = moved(status);
+                assert!(c.request(m.clone(), url).send().await.unwrap_err().is_redirect());
+                assert_eq!(*seen.lock().unwrap(), [format!("{m} /old")], "sent once, and nothing went on");
+            }
+        }
+        let (url, seen) = moved(307);
+        assert!(c.post(url).send().await.unwrap().status().is_success());
+        assert_eq!(*seen.lock().unwrap(), ["POST /old", "POST /new"]);
+    }
 
     #[test]
     fn one_connection_per_server_and_login() {

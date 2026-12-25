@@ -44,7 +44,7 @@
  "Couldn't save the file": "Datei konnte nicht gespeichert werden",
  "Couldn't save the login in the keyring": "Konnte die Anmeldung nicht im Schlüsselbund speichern",
  "Couldn't save the topic": "Konnte das Thema nicht speichern",
- "Couldn't send it. Is the server reachable, and the login right?": "Konnte es nicht senden. Ist der Server erreichbar und die Anmeldung richtig?",
+"Couldn't send it. Is the server reachable, and are its address and the login right?": "Konnte nicht gesendet werden. Ist der Server erreichbar, und stimmen die Adresse und die Anmeldung?",
  "Couldn't set up fingerprint unlock": "Entsperren per Fingerabdruck konnte nicht eingerichtet werden",
  "Couldn't start the service": "Konnte den Dienst nicht starten",
  "Couldn't unlock with your fingerprint. Use your PIN.": "Entsperren per Fingerabdruck fehlgeschlagen. Verwende deine PIN.",
@@ -217,5 +217,15 @@
  "{n} topics of your own": "{n} eigene Themen",
 "Run in the background": "Im Hintergrund ausführen",
 "NtfyCtrl's small service delivers the notifications while the apps are closed and starts at login (a systemd user service). Off: it's stopped, and the Ctrl apps handle their own notifications again.": "Der kleine Dienst von NtfyCtrl stellt die Benachrichtigungen zu, während die Apps geschlossen sind, und startet bei der Anmeldung (ein systemd-Benutzerdienst). Aus: Er wird beendet, und die Ctrl-Apps kümmern sich wieder selbst um ihre Benachrichtigungen.",
- "Couldn't show the screen lock prompt": "Displaysperre konnte nicht angezeigt werden"
+ "Couldn't show the screen lock prompt": "Displaysperre konnte nicht angezeigt werden",
+"Waiting for the keyring": "Warten auf den Schlüsselbund",
+"It isn't clear whether the app lock is on, because its file couldn't be read. This phone's keyring knows, and NtfyCtrl goes on by itself as soon as it answers.": "Es ist unklar, ob die App-Sperre an ist, weil ihre Datei nicht gelesen werden konnte. Der Schlüsselbund dieses Telefons weiß es, und NtfyCtrl macht von selbst weiter, sobald er antwortet.",
+"Unlocked, but this couldn't be saved. Is this phone's storage full?": "Entsperrt, aber das konnte nicht gespeichert werden. Ist der Speicher dieses Telefons voll?",
+"App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "App-Sperre: Was sie gespeichert hatte, war beschädigt, deshalb ist die Sperre jetzt aus. Lege wieder eine PIN fest.",
+"Something saved couldn't be read": "Etwas Gespeichertes konnte nicht gelesen werden",
+"What couldn't be read was not deleted.": "Was nicht gelesen werden konnte, wurde nicht gelöscht.",
+"Try again": "Erneut versuchen",
+"Settings: some are back to what they were at the start. Check them.": "Einstellungen: Einige sind wieder wie am Anfang. Prüfe sie.",
+"Topics: some may be missing. Add them again.": "Themen: Einige können fehlen. Füge sie wieder hinzu.",
+"This couldn't be saved. Is this phone's storage full?": "Das konnte nicht gespeichert werden. Ist der Speicher dieses Telefons voll?"
 }

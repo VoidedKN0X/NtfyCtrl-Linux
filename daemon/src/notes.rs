@@ -83,7 +83,7 @@ fn file() -> std::path::PathBuf {
 const KEEP: usize = 256;
 
 pub fn load(_sh: &Arc<Shared>) {
-    let mut s: Screen = std::fs::read(file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    let mut s: Screen = common::intact::load(&file());
     trim(&mut s);
     for n in s.by_id.values_mut() {
         n.restored = true;
@@ -357,12 +357,13 @@ async fn run_own(sh: &Arc<Shared>, a: Action) {
                 return;
             }
             let m = reqwest::Method::from_bytes(method.as_bytes()).unwrap_or(reqwest::Method::POST);
-            let mut r = sh.http.request(m, &url).timeout(std::time::Duration::from_secs(20)).body(body);
+            let http = if matches!(m, reqwest::Method::GET | reqwest::Method::HEAD) { &sh.http } else { &sh.changes };
+            let mut r = http.request(m, &url).timeout(std::time::Duration::from_secs(20)).body(body);
             for (k, v) in headers {
                 r = r.header(k, v);
             }
             if let Err(e) = r.send().await {
-                log::warn(&format!("a notification's action failed: {}", if e.is_timeout() { "timeout" } else { "network error" }));
+                log::warn(&format!("a notification's action failed: {}", if e.is_timeout() { "timeout" } else if e.is_redirect() { "the server sent it on to another address" } else { "network error" }));
             }
         }
     }

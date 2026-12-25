@@ -135,7 +135,7 @@ impl Api {
         let Some(t) = common::load_topics().topics.into_iter().find(|t| t.id == topic_id) else { return Ok(false) };
         let sub = t.subscription();
         let url = format!("{}/{}", sub.server, sub.topic);
-        let mut r = sh.http.post(&url).timeout(std::time::Duration::from_secs(20)).body(message);
+        let mut r = sh.changes.post(&url).timeout(std::time::Duration::from_secs(20)).body(message);
         if let Some(a) = &sub.auth {
             if let Some(h) = crate::secrets::lookup(&sh.conn, a).await {
                 r = r.header(reqwest::header::AUTHORIZATION, h);

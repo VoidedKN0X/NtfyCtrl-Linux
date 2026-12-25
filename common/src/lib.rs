@@ -6,6 +6,8 @@
 //! Nothing secret is in these files: a login for a topic lives in the keyring, and the files
 //! only say which keyring item holds it.
 
+pub mod intact;
+
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -255,11 +257,12 @@ pub struct Topics {
 }
 
 pub fn load_topics() -> Topics {
-    std::fs::read(topics_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    // What can't be read costs only itself, and a copy of the whole file is kept.
+    intact::load(&topics_file())
 }
 
 pub fn save_topics(t: &Topics) -> std::io::Result<()> {
-    write_private(&topics_file(), &serde_json::to_vec_pretty(t).unwrap_or_default())
+    intact::write(&topics_file(), &serde_json::to_vec_pretty(t).unwrap_or_default())
 }
 
 pub fn load_apps() -> Vec<AppReg> {

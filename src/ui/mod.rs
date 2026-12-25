@@ -13,6 +13,7 @@ pub mod history;
 pub mod home;
 pub mod cover;
 pub mod lock;
+pub mod unreadable;
 pub mod overview;
 pub mod settings;
 pub mod topics;

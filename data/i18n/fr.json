@@ -43,7 +43,7 @@
 "Couldn't save the file": "Impossible d'enregistrer le fichier",
 "Couldn't save the login in the keyring": "Impossible d'enregistrer l'identifiant dans le trousseau",
 "Couldn't save the topic": "Impossible d'enregistrer le sujet",
-"Couldn't send it. Is the server reachable, and the login right?": "Envoi impossible. Le serveur est-il joignable et l'identifiant correct ?",
+"Couldn't send it. Is the server reachable, and are its address and the login right?": "Envoi impossible. Le serveur est-il joignable, et l'adresse et l'identifiant sont-ils corrects ?",
 "Couldn't set up fingerprint unlock": "Impossible de configurer le déverrouillage par empreinte",
 "Couldn't start the service": "Impossible de démarrer le service",
 "Couldn't unlock with your fingerprint. Use your PIN.": "Impossible de déverrouiller avec votre empreinte. Utilisez votre code PIN.",
@@ -218,5 +218,15 @@
 "Couldn't show the screen lock prompt": "Impossible d'afficher le verrouillage d'écran",
 "This phone's keyring didn't answer, so the PIN couldn't be checked. Try again.": "Le trousseau de clés de ce téléphone n'a pas répondu, le code PIN n'a donc pas pu être vérifié. Réessayez.",
 "This phone's keyring didn't answer, so the lock is still on. Try again.": "Le trousseau de clés de ce téléphone n'a pas répondu, le verrouillage est donc toujours actif. Réessayez.",
-"What this phone kept to check your PIN with is gone, so no PIN can be checked. Your PIN isn't wrong. \"Forgot PIN?\" starts over.": "Ce que ce téléphone gardait pour vérifier votre code a disparu : aucun code ne peut plus être vérifié. Votre code n'est pas faux. « Code PIN oublié ? » permet de recommencer."
+"What this phone kept to check your PIN with is gone, so no PIN can be checked. Your PIN isn't wrong. \"Forgot PIN?\" starts over.": "Ce que ce téléphone gardait pour vérifier votre code a disparu : aucun code ne peut plus être vérifié. Votre code n'est pas faux. « Code PIN oublié ? » permet de recommencer.",
+"Waiting for the keyring": "En attente du trousseau",
+"It isn't clear whether the app lock is on, because its file couldn't be read. This phone's keyring knows, and NtfyCtrl goes on by itself as soon as it answers.": "Impossible de savoir si le verrouillage de l'appli est activé, car son fichier n'a pas pu être lu. Le trousseau de ce téléphone le sait, et NtfyCtrl continue tout seul dès qu'il répond.",
+"Unlocked, but this couldn't be saved. Is this phone's storage full?": "Déverrouillé, mais cela n'a pas pu être enregistré. Le stockage de ce téléphone est-il plein ?",
+"App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "Verrouillage de l'appli : ses données étaient abîmées, le verrouillage est donc désactivé. Choisissez de nouveau un code PIN.",
+"Something saved couldn't be read": "Quelque chose d'enregistré n'a pas pu être lu",
+"What couldn't be read was not deleted.": "Ce qui n'a pas pu être lu n'a pas été supprimé.",
+"Try again": "Réessayer",
+"Settings: some are back to what they were at the start. Check them.": "Réglages : certains sont revenus à leur état initial. Vérifiez-les.",
+"Topics: some may be missing. Add them again.": "Sujets : certains peuvent manquer. Ajoutez-les à nouveau.",
+"This couldn't be saved. Is this phone's storage full?": "Impossible d'enregistrer. Le stockage de ce téléphone est-il plein ?"
 }

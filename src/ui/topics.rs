@@ -286,7 +286,7 @@ pub fn edit(win: &Window, id: Option<&str>) {
             let (w, id) = (w.clone(), id.clone());
             rt::spawn_local(async move {
                 let ok = crate::daemon::send_test(&id, t("Test message from NtfyCtrl")).await;
-                w.toast(if ok { t("Sent. It arrives as a notification in a moment.") } else { t("Couldn't send it. Is the server reachable, and the login right?") });
+                w.toast(if ok { t("Sent. It arrives as a notification in a moment.") } else { t("Couldn't send it. Is the server reachable, and are its address and the login right?") });
             });
         }));
         let (w, id, name) = (win.clone(), tp.id.clone(), tp.title().to_string());
@@ -295,10 +295,14 @@ pub fn edit(win: &Window, id: Option<&str>) {
             confirm(w.widget(), t("Remove this topic?"), &f("NtfyCtrl stops listening to {name} and forgets its login.", &[("name", &name)]), t("Remove"), true, move || {
                 let (w3, id) = (w2.clone(), id.clone());
                 rt::spawn_local(async move {
-                    rt::run(auth::forget(id.clone())).await;
                     let mut list = common::load_topics();
                     list.topics.retain(|x| x.id != id);
-                    save_topics(list);
+                    // On the disk first: else the topic would be back at the next start, without its login.
+                    if !save_topics(list) {
+                        w3.toast(t("This couldn't be saved. Is this phone's storage full?"));
+                        return;
+                    }
+                    rt::run(auth::forget(id)).await;
                     w3.nav().pop_to_tag("home");
                 });
             });

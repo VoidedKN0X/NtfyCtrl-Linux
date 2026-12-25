@@ -2,6 +2,7 @@
 //! The window's own settings (~/.config/ntfyctrl/settings.json): the look and when the app lock
 //! asks again. The service has no settings of its own beyond your topics.
 
+use crate::intact::{self, State};
 use serde::{Deserialize, Serialize};
 
 /// Seconds away before the lock asks again; -1 only when the app restarts.
@@ -24,11 +25,16 @@ impl Default for Settings {
 }
 
 pub fn load() -> Settings {
-    std::fs::read(ntfyctrl_common::settings_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    let (s, state) = intact::load_checked::<Settings>(&ntfyctrl_common::settings_file());
+    if state == State::Damaged {
+        // (A copy of the file as it was is kept, intact.rs.)
+        save(&s);
+    }
+    s
 }
 
 pub fn save(s: &Settings) {
-    let _ = ntfyctrl_common::write_private(&ntfyctrl_common::settings_file(), &serde_json::to_vec_pretty(s).unwrap_or_default());
+    let _ = intact::write(&ntfyctrl_common::settings_file(), &serde_json::to_vec_pretty(s).unwrap_or_default());
 }
 
 pub fn update(f: impl FnOnce(&mut Settings)) -> Settings {
