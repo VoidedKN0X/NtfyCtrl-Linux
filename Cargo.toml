@@ -4,7 +4,7 @@ resolver = "3"
 
 # One version for the window, the service and their shared code: the release script bumps this line.
 [workspace.package]
-version = "1.0.12"
+version = "1.0.13"
 
 [package]
 name = "ntfyctrl"

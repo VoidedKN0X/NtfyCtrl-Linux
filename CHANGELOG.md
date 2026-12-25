@@ -4,6 +4,10 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.13 (2026-12-25)
+
+When the file with your topics is damaged, NtfyCtrl's service no longer forgets how far it had read each topic, so messages from before don't come again or get lost. When the lock's own files are gone and this phone's keyring doesn't answer yet, NtfyCtrl waits with a page that says so. The keys of the PIN page stay in place while its text changes; at large text, taps could miss. What a keyring that doesn't answer or a damaged file means for the app lock is now told in the PIN page itself. Not tried: fingerprint, and a public ntfy server. New: short vibrations on tabs, switches and PIN keys, and a firmer one for a wrong PIN, in the same places as on Android. They follow the phone's own feedback setting.
+
 ## v1.0.12 (2026-12-25)
 
 What you typed stays when NtfyCtrl locks: a half-filled topic was lost before. Open pages and windows are hidden while the app is locked and come back when you unlock it.
