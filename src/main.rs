@@ -44,6 +44,7 @@ mod app;
 mod daemon;
 mod data;
 mod events;
+mod haptic;
 mod i18n;
 mod rt;
 mod theme;
