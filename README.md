@@ -58,6 +58,9 @@ icon, title, body, buttons, sound and vibration, and a tap opens the app on the 
   transparency, System/Light/Dark/Black, app lock with PIN (PBKDF2) and fingerprint (fprintd; it
   also locks when the phone locks or sleeps, and "Forgot PIN?" asks for the phone's own password),
   settings backup and restore (never with logins), You page, English, Dutch, French and German.
+- **Short vibrations** in the window when you switch tabs, flip a switch or type your PIN; a firmer
+  one after a wrong PIN. They follow the phone's own feedback setting (feedbackd): on silent nothing
+  vibrates. The app has no switch of its own for them.
 - `ntfyctrl --status` (or `ntfyctrld --status`): what the service is doing, as JSON.
 
 ## How a Ctrl app hands over
@@ -113,9 +116,36 @@ the release notes, and check where it was built with the [GitHub CLI](https://cl
 `gh attestation verify NtfyCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/NtfyCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
 (the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
 
+## Privacy
+
+**No telemetry.** NtfyCtrl has no analytics, crash reporting, usage stats or tracking, and there is no
+NtfyCtrl server.
+
+- **What it connects to:** the ntfy servers of your own topics and of the topics the Ctrl apps hand over.
+  Those servers see which topics you follow and your IP address. A new topic starts with `https://ntfy.sh`
+  filled in, a public server; type your own instead if you have one. An address you type with `http://` is
+  used without encryption.
+- **Links and buttons in a message** go where the sender of the message pointed them, and only when you tap
+  them: a link opens in your browser, an HTTP button sends its request from NtfyCtrl. Pictures and
+  attachments are never downloaded; only an attachment's name is shown.
+- **Messages:** the latest 200 are kept in the service's memory only, never on disk. For the notifications on
+  screen, their links and what their buttons send are in
+  `$XDG_RUNTIME_DIR`, which is gone when you log out.
+- **Logins** of your topics are in the phone's keyring only, never in a file, a backup or the log. So are
+  the app lock's keys; the PIN itself is never stored.
+- **On the phone, not encrypted, in files only you can read:** your topics (server, name, filters) and the
+  settings in `~/.config/ntfyctrl`, what the Ctrl apps handed over (their topics, check times and
+  notification categories) in its folder `apps.d`, and in `~/.local/state/ntfyctrl` how far each topic was
+  read (times and message ids) and when each daily check last ran. The app lock's wrong tries and waiting time
+  are in `~/.local/share/ntfyctrl`. Anyone who can read those files knows the
+  topic names, and on a server without logins a topic's name is all it takes to read it.
+- **The log** never has a topic's name, a full address or the text of a message in it.
+- The links on the You page (sponsor, report a bug, source code, licence) open in your browser, only when
+  you tap them.
+
 ## Security
 
-Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/NtfyCtrl-Linux/security/advisories/new). The security policy says what counts, which versions get fixes and how releases are built and protected.
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/NtfyCtrl-Linux/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## Not possible on Phosh
 
