@@ -4,6 +4,24 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.14 (2026-12-26)
+
+Turning on "Unlock with fingerprint" asks for your PIN first now, so that nobody else can add a finger as a way in. When a fingerprint is added to or removed from your phone, fingerprint unlock turns off, and the lock page says so.
+
+After this update, NtfyCtrl asks for your PIN once if you unlock with a fingerprint.
+
+The fingerprint reader is given back when you leave NtfyCtrl, and the question comes back by itself when you return. A reader that another app is using is tried once more, without a red message.
+
+Logins of topics: setting a login to "None", or removing a topic, while the phone's keyring didn't answer left the login in the keyring without a word. Now nothing changes then, and NtfyCtrl says so. When a topic couldn't be saved, its login was already gone; it stays now.
+
+After turning the app lock on or off, Settings and the dot on the overview show it straight away.
+
+The page that asks for your PIN in Settings has a back button now. Leaving it while the PIN is being checked turns nothing on or off afterwards, and when the lock comes on during that check, it stays on.
+
+A setting that can't be saved is said now. In large text, messages and the buttons in questions show their whole text.
+
+Tried on a Fairphone 6 with a made-up ntfy server and a stand-in fingerprint reader: topics, a message sent and received, the lock. The silent keyring and the lock coming on in the middle of a PIN check were tried on a PC with the phone's system. Not tried: a real finger, and logins on a real ntfy server.
+
 ## v1.0.13 (2026-12-25)
 
 When the file with your topics is damaged, NtfyCtrl's service no longer forgets how far it had read each topic, so messages from before don't come again or get lost. When the lock's own files are gone and this phone's keyring doesn't answer yet, NtfyCtrl waits with a page that says so. The keys of the PIN page stay in place while its text changes; at large text, taps could miss. What a keyring that doesn't answer or a damaged file means for the app lock is now told in the PIN page itself. Not tried: fingerprint, and a public ntfy server. New: short vibrations on tabs, switches and PIN keys, and a firmer one for a wrong PIN, in the same places as on Android. They follow the phone's own feedback setting.
