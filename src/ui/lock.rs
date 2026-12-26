@@ -116,6 +116,9 @@ fn pad(title: &str, on_submit: Rc<dyn Fn(String)>, fingerprint: Option<Rc<dyn Fn
         let b = gtk::Button::builder().label(*d).css_classes(["pin-key", "flat"]).build();
         if *d == "⌫" {
             b.set_tooltip_text(Some(t("Delete")));
+            // (Its name for a screen reader. Without the first line the button goes on pointing to its sign.)
+            b.reset_relation(gtk::AccessibleRelation::LabelledBy);
+            b.update_property(&[gtk::accessible::Property::Label(t("Delete"))]);
             // Not every font has the ⌫ sign.
             b.set_icon_name("ntfyctrl-backspace-symbolic");
         }
@@ -532,6 +535,13 @@ fn flow_page(win: &Window, title: &str, intro: String, verify_current: bool, ver
                     });
                 }
             };
+            // Locked since the current PIN was checked (a finger may have opened it again): that one is asked first once more.
+            if verify_current && step.get() > 0 && lock::locks() != at.get() {
+                first.borrow_mut().clear();
+                step.set(0);
+                p.clear();
+                return p.set_message(t("Enter your current PIN"), false);
+            }
             match step.get() {
                 0 => {
                     p.set_enabled(false);
