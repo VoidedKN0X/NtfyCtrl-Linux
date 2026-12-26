@@ -104,6 +104,29 @@ fn save_topics(list: common::Topics) -> bool {
     ok
 }
 
+/// The page's form can't be used while this lives: a second tap while the keyring is slow would save or remove twice.
+struct Busy(gtk::Box);
+impl Busy {
+    fn new(form: &gtk::Box) -> Busy {
+        form.set_sensitive(false);
+        Busy(form.clone())
+    }
+}
+impl Drop for Busy {
+    fn drop(&mut self) {
+        self.0.set_sensitive(true);
+    }
+}
+
+/// The keyring, before a login goes: without an answer nothing changes, or the login would stay in it unseen.
+async fn reach_keyring(w: &Window) -> Option<oo7::Keyring> {
+    let kr = rt::run(auth::keyring()).await;
+    if kr.is_none() {
+        w.toast(t("This phone's keyring didn't answer, so the login couldn't be removed. Try again."));
+    }
+    kr
+}
+
 /// The add or edit page.
 pub fn edit(win: &Window, id: Option<&str>) {
     let existing = id.and_then(|id| common::load_topics().topics.into_iter().find(|x| x.id == id));
@@ -199,7 +222,7 @@ pub fn edit(win: &Window, id: Option<&str>) {
     let page_title = if is_new { t("Add a topic") } else { t("Edit topic") };
     let page = crate::ui::settings::sub_page(page_title, "topic", &scrolled(&col));
     let save = {
-        let (w, page, err, tp) = (win.clone(), page.clone(), err.clone(), tp.clone());
+        let (w, page, err, tp, form) = (win.clone(), page.clone(), err.clone(), tp.clone(), col.downgrade());
         let (server, topic, name, kind, token, user, pass, prio, muted, enabled) = (server.clone(), topic.clone(), name.clone(), kind.clone(), token.clone(), user.clone(), pass.clone(), prio.clone(), muted.clone(), enabled.clone());
         move || {
             let srv = common::norm_server(&server.text());
@@ -228,8 +251,7 @@ pub fn edit(win: &Window, id: Option<&str>) {
                 err.set_visible(true);
                 return;
             }
-            let mut list = common::load_topics();
-            if list.topics.iter().any(|x| x.id != tp.id && common::norm_server(&x.server) == srv && x.topic == top) {
+            if common::load_topics().topics.iter().any(|x| x.id != tp.id && common::norm_server(&x.server) == srv && x.topic == top) {
                 err.set_label(t("You already have this topic"));
                 err.set_visible(true);
                 return;
@@ -251,13 +273,18 @@ pub fn edit(win: &Window, id: Option<&str>) {
             if n.added == 0 || moved {
                 n.added = common::now();
             }
-            let (w, page, id) = (w.clone(), page.clone(), n.id.clone());
+            let (w, page, id, had_login) = (w.clone(), page.clone(), n.id.clone(), tp.has_auth);
+            let busy = form.upgrade().map(|c| Busy::new(&c));
             rt::spawn_local(async move {
-                let ok_login = match (k, login) {
-                    (0, _) => {
-                        rt::run(auth::forget(id.clone())).await;
-                        true
+                let _busy = busy;
+                let mut kr = None;
+                if k == 0 && had_login {
+                    kr = reach_keyring(&w).await;
+                    if kr.is_none() {
+                        return;
                     }
+                }
+                let ok_login = match (k, login) {
                     (_, Some(l)) => rt::run(auth::save(id.clone(), l)).await,
                     _ => true,
                 };
@@ -265,14 +292,21 @@ pub fn edit(win: &Window, id: Option<&str>) {
                     w.toast(t("Couldn't save the login in the keyring"));
                     return;
                 }
+                // (Read again: the keyring can take long to answer, and a topic may have changed meanwhile.)
+                let mut list = common::load_topics();
                 match list.topics.iter_mut().find(|x| x.id == n.id) {
                     Some(x) => *x = n,
                     None => list.topics.push(n),
                 }
                 if save_topics(list) {
+                    // (Only now: a topic that couldn't be saved keeps its login.)
+                    if let Some(kr) = kr {
+                        rt::run(auth::forget_in(kr, id)).await;
+                    }
                     w.toast(t("Saved"));
-                    w.nav().pop_to_tag("home");
-                    let _ = page;
+                    if w.nav().visible_page().as_ref() == Some(&page) {
+                        w.nav().pop_to_tag("home");
+                    }
                 } else {
                     w.toast(t("Couldn't save the topic"));
                 }
@@ -289,12 +323,21 @@ pub fn edit(win: &Window, id: Option<&str>) {
                 w.toast(if ok { t("Sent. It arrives as a notification in a moment.") } else { t("Couldn't send it. Is the server reachable, and are its address and the login right?") });
             });
         }));
-        let (w, id, name) = (win.clone(), tp.id.clone(), tp.title().to_string());
+        let (w, id, name, had_login, page, form) = (win.clone(), tp.id.clone(), tp.title().to_string(), tp.has_auth, page.clone(), col.downgrade());
         let del = wide_button("user-trash-symbolic", t("Remove topic"), false, move || {
-            let (w2, id) = (w.clone(), id.clone());
+            let (w2, id, page, form) = (w.clone(), id.clone(), page.clone(), form.clone());
             confirm(w.widget(), t("Remove this topic?"), &f("NtfyCtrl stops listening to {name} and forgets its login.", &[("name", &name)]), t("Remove"), true, move || {
-                let (w3, id) = (w2.clone(), id.clone());
+                let (w3, id, page) = (w2.clone(), id.clone(), page.clone());
+                let busy = form.upgrade().map(|c| Busy::new(&c));
                 rt::spawn_local(async move {
+                    let _busy = busy;
+                    let mut kr = None;
+                    if had_login {
+                        kr = reach_keyring(&w3).await;
+                        if kr.is_none() {
+                            return;
+                        }
+                    }
                     let mut list = common::load_topics();
                     list.topics.retain(|x| x.id != id);
                     // On the disk first: else the topic would be back at the next start, without its login.
@@ -302,8 +345,12 @@ pub fn edit(win: &Window, id: Option<&str>) {
                         w3.toast(t("This couldn't be saved. Is this phone's storage full?"));
                         return;
                     }
-                    rt::run(auth::forget(id)).await;
-                    w3.nav().pop_to_tag("home");
+                    if let Some(kr) = kr {
+                        rt::run(auth::forget_in(kr, id)).await;
+                    }
+                    if w3.nav().visible_page().as_ref() == Some(&page) {
+                        w3.nav().pop_to_tag("home");
+                    }
                 });
             });
         });

@@ -28,7 +28,8 @@ impl Login {
     }
 }
 
-async fn keyring() -> Option<oo7::Keyring> {
+/// The keyring; None when it doesn't answer.
+pub async fn keyring() -> Option<oo7::Keyring> {
     // A keyring service that never answers (or waits on a prompt nobody sees) must not hang the
     // app: 15 seconds, then without it.
     let wait = std::time::Duration::from_secs(15);
@@ -45,6 +46,11 @@ pub async fn save(topic_id: String, login: Login) -> bool {
 
 pub async fn forget(topic_id: String) {
     if let Some(kr) = keyring().await {
-        let _ = kr.delete(&attrs(&topic_id)).await;
+        forget_in(kr, topic_id).await;
     }
+}
+
+/// The same with a keyring that answered.
+pub async fn forget_in(kr: oo7::Keyring, topic_id: String) {
+    let _ = kr.delete(&attrs(&topic_id)).await;
 }

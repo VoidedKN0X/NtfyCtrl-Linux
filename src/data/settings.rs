@@ -34,7 +34,7 @@ pub fn load() -> Settings {
 }
 
 pub fn save(s: &Settings) {
-    let _ = intact::write(&ntfyctrl_common::settings_file(), &serde_json::to_vec_pretty(s).unwrap_or_default());
+    crate::saved::json(s, |b| intact::write(&ntfyctrl_common::settings_file(), b));
 }
 
 pub fn update(f: impl FnOnce(&mut Settings)) -> Settings {

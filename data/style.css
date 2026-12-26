@@ -151,3 +151,5 @@ headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
 .list-pad { margin-bottom: 104px; }
 /* Messages above the floating tab bar. */
 toastoverlay.above-bar > toast { margin-bottom: 76px; }
+/* A message of many lines keeps its words inside: as round as on one line, not a circle at its ends. */
+toastoverlay > toast { border-radius: 26px; }

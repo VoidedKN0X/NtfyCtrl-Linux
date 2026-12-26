@@ -5,6 +5,7 @@
 pub mod auth;
 pub mod away;
 pub mod backup;
+pub mod fprint;
 pub mod guard;
 pub mod lock;
 #[allow(dead_code)]

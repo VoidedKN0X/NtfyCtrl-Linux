@@ -47,6 +47,7 @@ mod events;
 mod haptic;
 mod i18n;
 mod rt;
+mod saved;
 mod theme;
 mod ui;
 

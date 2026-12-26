@@ -217,6 +217,7 @@
 "{n} topics of your own": "{n} eigene Themen",
 "Couldn't show the screen lock prompt": "Displaysperre konnte nicht angezeigt werden",
 "This phone's keyring didn't answer, so the PIN couldn't be checked. Try again.": "Der Schlüsselbund dieses Telefons hat nicht geantwortet, daher konnte die PIN nicht geprüft werden. Versuche es erneut.",
+"This phone's keyring didn't answer, so the login couldn't be removed. Try again.": "Der Schlüsselbund dieses Telefons hat nicht geantwortet, daher konnte die Anmeldung nicht entfernt werden. Versuche es erneut.",
 "This phone's keyring didn't answer, so the lock is still on. Try again.": "Der Schlüsselbund dieses Telefons hat nicht geantwortet, daher ist die Sperre noch an. Versuche es erneut.",
 "What this phone kept to check your PIN with is gone, so no PIN can be checked. Your PIN isn't wrong. \"Forgot PIN?\" starts over.": "Was dieses Telefon zum Prüfen deiner PIN aufbewahrt hat, ist weg, daher kann keine PIN mehr geprüft werden. Deine PIN ist nicht falsch. Mit „PIN vergessen?“ fängst du neu an.",
 "Waiting for the keyring": "Warten auf den Schlüsselbund",
@@ -228,5 +229,7 @@
 "Try again": "Erneut versuchen",
 "Settings: some are back to what they were at the start. Check them.": "Einstellungen: Einige sind wieder wie am Anfang. Prüfe sie.",
 "Topics: some may be missing. Add them again.": "Themen: Einige können fehlen. Füge sie wieder hinzu.",
-"This couldn't be saved. Is this phone's storage full?": "Das konnte nicht gespeichert werden. Ist der Speicher dieses Telefons voll?"
+"This couldn't be saved. Is this phone's storage full?": "Das konnte nicht gespeichert werden. Ist der Speicher dieses Telefons voll?",
+"Touch the fingerprint sensor": "Berühre den Fingerabdrucksensor",
+"A fingerprint was added or removed. Unlock with your PIN, then turn fingerprint unlock on again.": "Ein Fingerabdruck wurde hinzugefügt oder entfernt. Entsperre mit deiner PIN und aktiviere das Entsperren per Fingerabdruck dann erneut."
 }

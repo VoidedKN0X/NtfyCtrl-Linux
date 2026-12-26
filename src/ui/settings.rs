@@ -8,7 +8,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 
 use crate::data::backup::{self, BackupError};
-use crate::data::lock;
+use crate::data::{fprint, lock};
 use crate::data::settings::{self, LOCK_TIMEOUTS};
 use crate::events::{self, Event};
 use crate::i18n::{f, t};
@@ -118,13 +118,19 @@ fn build(win: &Window, col: &gtk::Box) {
 fn privacy_group(win: &Window, col: &gtk::Box, s: &settings::Settings) {
     let g = group(Some(t("Privacy and security")), Some(t("NtfyCtrl has no analytics or tracking. It only connects to the ntfy servers of your topics and the Ctrl apps' topics.")));
     let w = win.clone();
-    g.add(&switch_row(t("App lock"), Some(t("Ask for an app PIN (and optionally your fingerprint) when opening NtfyCtrl. Notifications keep arriving while it's locked.")), Some("system-lock-screen-symbolic"), lock::enabled(), move |on| {
+    let sw = switch_row(t("App lock"), Some(t("Ask for an app PIN (and optionally your fingerprint) when opening NtfyCtrl. Notifications keep arriving while it's locked.")), Some("system-lock-screen-symbolic"), lock::enabled(), move |on| {
+        if on == lock::enabled() {
+            return;
+        }
         if on {
             crate::ui::lock::enable(&w);
         } else {
             crate::ui::lock::disable(&w);
         }
-    }));
+    });
+    // Back on Settings without finishing the PIN page: the switch shows the real state.
+    sw.connect_map(|r| r.set_active(lock::enabled()));
+    g.add(&sw);
     if lock::enabled() {
         let w = win.clone();
         g.add(&nav_row(t("Change app PIN"), Some(&f("At least {n} digits, separate from your phone's PIN", &[("n", &lock::PIN_MIN)])), Some("dialog-password-symbolic"), move || crate::ui::lock::change(&w)));
@@ -132,25 +138,44 @@ fn privacy_group(win: &Window, col: &gtk::Box, s: &settings::Settings) {
         let fp = switch_row(t("Unlock with fingerprint"), Some(t("Your fingerprint, checked by the phone itself. The PIN is still needed after a restart and every 72 hours.")), Some("auth-fingerprint-symbolic"), fp_on, {
             let w = win.clone();
             move |on| {
-                let w = w.clone();
-                rt::spawn_local(async move {
-                    if !on {
-                        rt::run(lock::disable_fingerprint()).await;
+                if on == lock::fingerprint_enabled() {
+                    return;
+                }
+                if !on {
+                    rt::spawn_local(async { rt::run(lock::disable_fingerprint()).await });
+                    return;
+                }
+                let w2 = w.clone();
+                crate::ui::lock::before_fingerprint(&w, std::rc::Rc::new(move |at| {
+                    if lock::locks() != at {
                         return;
                     }
-                    let ok = lock::verify_fingerprint().await && rt::run(lock::enable_fingerprint()).await;
-                    if !ok {
-                        w.toast(t("Couldn't set up fingerprint unlock"));
+                    // Confirm your fingerprint once before it can unlock.
+                    let w = w2.clone();
+                    w.toast(t("Touch the fingerprint sensor"));
+                    rt::spawn_local(async move {
+                        let front = w.widget().clone();
+                        let matched = fprint::ask(None, || lock::locks() == at && front.is_active()).await == fprint::Answer::Match;
+                        let fingers = if matched { fprint::fingers().await } else { None };
+                        let ok = lock::locks() == at && rt::run(lock::enable_fingerprint(fingers)).await;
+                        if lock::locks() != at {
+                            return;
+                        }
+                        if !ok {
+                            w.toast(t("Couldn't set up fingerprint unlock"));
+                        }
                         events::emit(&Event::Settings);
-                    }
-                });
+                    });
+                }));
             }
         });
+        // Left without the PIN: the switch shows the real state again.
+        fp.connect_map(|r| r.set_active(lock::fingerprint_enabled()));
         if !fp_on {
             let fp2 = fp.clone();
             fp.set_sensitive(false);
             rt::spawn_local(async move {
-                let have = lock::fingerprint_available().await;
+                let have = fprint::available().await;
                 fp2.set_sensitive(have);
                 if !have {
                     fp2.set_subtitle(t("Set up a fingerprint on this phone first"));
