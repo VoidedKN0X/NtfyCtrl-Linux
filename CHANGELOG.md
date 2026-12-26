@@ -4,6 +4,14 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.15 (2026-12-26)
+
+Changing the PIN: when NtfyCtrl locked between your current and your new PIN and was opened with a fingerprint, it went on without asking for the current one, so a new PIN could be set without it. It starts at the current PIN again now.
+
+A screen reader now says the name of the delete key on the PIN page.
+
+Checked on a PC with the phone's system: locked at the new PIN, opened with a stand-in fingerprint reader; the current PIN is asked, a new one is refused, the old one still opens NtfyCtrl. Checked on a Fairphone 6: the update keeps the PIN; a wrong PIN is refused. Not tried: a real finger.
+
 ## v1.0.14 (2026-12-26)
 
 Turning on "Unlock with fingerprint" asks for your PIN first now, so that nobody else can add a finger as a way in. When a fingerprint is added to or removed from your phone, fingerprint unlock turns off, and the lock page says so.
