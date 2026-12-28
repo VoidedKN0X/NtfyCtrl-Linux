@@ -54,8 +54,8 @@ async fn lookup_now(conn: &zbus::Connection, auth: &AuthRef) -> Option<String> {
 }
 
 /// With several items for one topic (an earlier version could leave one beside the new one, after the phone's
-/// keyring service changed) the login saved last counts, as in the window: one that says what it is (guard.rs
-/// writes that) goes before one that doesn't, then the newest.
+/// keyring service changed) the login saved last counts, as in the window (newest_first in guard.rs): one without
+/// xdg:schema was written later than one that has it, by such a version; else the newest.
 async fn written(conn: &zbus::Connection, item: &OwnedObjectPath) -> (bool, u64) {
     let get = async |name: &str| -> Option<OwnedVariant> { conn.call_method(Some(SS), item.as_str(), Some("org.freedesktop.DBus.Properties"), "Get", &("org.freedesktop.Secret.Item", name)).await.ok()?.body().deserialize().ok() };
     let labels: HashMap<String, String> = match get("Attributes").await {
@@ -66,5 +66,5 @@ async fn written(conn: &zbus::Connection, item: &OwnedObjectPath) -> (bool, u64)
         Some(v) => v.try_into().unwrap_or(0),
         None => 0,
     };
-    (labels.contains_key("xdg:schema"), modified)
+    (!labels.is_empty() && !labels.contains_key("xdg:schema"), modified)
 }
