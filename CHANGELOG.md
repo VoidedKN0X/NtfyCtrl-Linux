@@ -4,6 +4,12 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.17 (2026-12-28)
+
+The PIN of the app lock and the sign-ins of your topics are kept more carefully. When the phone's storage is full or its keyring doesn't take a new PIN, NtfyCtrl says so and your old PIN keeps working. They also stay when the phone's keyring service, gnome-keyring, is replaced by its successor oo7. Held sideways, and with large text, the tile on the profile page stays a square. A rare case in which the app wouldn't have opened is gone; it was found by reading the code and never seen in NtfyCtrl.
+
+Found by testing on a PC with the phone's system, and checked there: a full storage, the change of keyring service, "Forgot PIN?", 100 starts in a row, and all pages at twice the text size, upright and sideways. Checked on a Fairphone 6 with made-up topics on a stand-in server: the update from 1.0.16 with an app PIN and a stand-in for the fingerprint reader, a wrong PIN, changing the PIN, and the background service after the update, with a topic that needs a sign-in. Not tried: a real finger.
+
 ## v1.0.16 (2026-12-27)
 
 Leaving Settings while NtfyCtrl asked for your finger could still turn fingerprint unlock on. The question now ends when you leave the page. (Seen on a Fairphone 6 with a stand-in fingerprint reader; not tried with a real finger.)
