@@ -116,6 +116,8 @@ pub fn select_tab(name: &str) {
 
 pub fn page(win: &Window) -> adw::NavigationPage {
     let stack = adw::ViewStack::new();
+    // (Each tab as high as it needs to be, not as the highest of them: with the keyboard open there is little height.)
+    stack.set_vhomogeneous(false);
     stack.add_titled_with_icon(&crate::ui::overview::view(win), Some("overview"), t("Overview"), "ntfyctrl-stream-symbolic");
     stack.add_titled_with_icon(&crate::ui::topics::view(win), Some("topics"), t("Topics"), "ntfyctrl-bell-symbolic");
     stack.add_titled_with_icon(&crate::ui::history::view(win), Some("history"), t("History"), "ntfyctrl-history-symbolic");
@@ -127,10 +129,12 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     bar_blur.set_halign(gtk::Align::Center);
     bar_blur.set_valign(gtk::Align::End);
     overlay.add_overlay(&bar_blur);
-    // Nothing is focused when a tab opens, so no text field opens the keyboard by itself.
+    crate::ui::room::bar(win.widget(), &bar_blur);
+    // Nothing is focused when a tab opens, so no text field opens the keyboard by itself. (The field of an
+    // open question keeps the cursor.)
     {
         let unfocus = |st: &adw::ViewStack| {
-            if let Some(root) = st.root() {
+            if let Some(root) = st.root().filter(|r| r.downcast_ref::<adw::ApplicationWindow>().is_none_or(|w| w.visible_dialog().is_none())) {
                 root.set_focus(None::<&gtk::Widget>);
             }
         };

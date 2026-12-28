@@ -12,6 +12,8 @@ pub mod frametest;
 pub mod history;
 pub mod home;
 pub mod cover;
+pub mod calm;
+pub mod room;
 pub mod lock;
 pub mod unreadable;
 pub mod overview;
