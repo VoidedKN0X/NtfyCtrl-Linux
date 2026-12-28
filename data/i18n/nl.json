@@ -71,6 +71,7 @@
 "GNU General Public License v3.0": "GNU General Public License v3.0",
 "High priority and above": "Hoge prioriteit en hoger",
 "History": "Geschiedenis",
+"It isn't clear whether the new PIN was saved. Enter it again. Until that works, either PIN may open the app.": "Het is niet duidelijk of de nieuwe pincode bewaard is. Voer ze opnieuw in. Tot dat lukt, kan elk van beide pincodes de app openen.",
 "Keep the saved login": "Bewaarde login houden",
 "Kept in memory only, never on disk: the latest 200 messages, until NtfyCtrl's service restarts.": "Alleen in het geheugen, nooit op schijf: de laatste 200 berichten, tot de dienst van NtfyCtrl herstart.",
 "Letters, digits, - and _, up to 64. Anyone who knows the topic can read and post to it on a public server: pick a name nobody can guess, or use a login.": "Letters, cijfers, - en _, tot 64. Wie het onderwerp kent, kan het op een openbare server lezen en erop posten: kies een naam die niemand kan raden, of gebruik een login.",

@@ -119,12 +119,16 @@ impl Drop for Busy {
 }
 
 /// The keyring, before a login goes: without an answer nothing changes, or the login would stay in it unseen.
-async fn reach_keyring(w: &Window) -> Option<oo7::Keyring> {
-    let kr = rt::run(auth::keyring()).await;
-    if kr.is_none() {
+async fn reach_keyring(w: &Window, topic_id: &str) -> bool {
+    if crate::data::guard::full() {
+        w.toast(t("This couldn't be saved. Is this phone's storage full?"));
+        return false;
+    }
+    let there = rt::run(auth::reachable(topic_id.to_string())).await;
+    if !there {
         w.toast(t("This phone's keyring didn't answer, so the login couldn't be removed. Try again."));
     }
-    kr
+    there
 }
 
 /// The add or edit page.
@@ -277,19 +281,16 @@ pub fn edit(win: &Window, id: Option<&str>) {
             let busy = form.upgrade().map(|c| Busy::new(&c));
             rt::spawn_local(async move {
                 let _busy = busy;
-                let mut kr = None;
-                if k == 0 && had_login {
-                    kr = reach_keyring(&w).await;
-                    if kr.is_none() {
-                        return;
-                    }
+                let forget = k == 0 && had_login;
+                if forget && !reach_keyring(&w, &id).await {
+                    return;
                 }
                 let ok_login = match (k, login) {
                     (_, Some(l)) => rt::run(auth::save(id.clone(), l)).await,
                     _ => true,
                 };
                 if !ok_login {
-                    w.toast(t("Couldn't save the login in the keyring"));
+                    w.toast(if crate::data::guard::full() { t("This couldn't be saved. Is this phone's storage full?") } else { t("Couldn't save the login in the keyring") });
                     return;
                 }
                 // (Read again: the keyring can take long to answer, and a topic may have changed meanwhile.)
@@ -300,8 +301,8 @@ pub fn edit(win: &Window, id: Option<&str>) {
                 }
                 if save_topics(list) {
                     // (Only now: a topic that couldn't be saved keeps its login.)
-                    if let Some(kr) = kr {
-                        rt::run(auth::forget_in(kr, id)).await;
+                    if forget {
+                        rt::run(auth::forget(id)).await;
                     }
                     w.toast(t("Saved"));
                     if w.nav().visible_page().as_ref() == Some(&page) {
@@ -331,12 +332,8 @@ pub fn edit(win: &Window, id: Option<&str>) {
                 let busy = form.upgrade().map(|c| Busy::new(&c));
                 rt::spawn_local(async move {
                     let _busy = busy;
-                    let mut kr = None;
-                    if had_login {
-                        kr = reach_keyring(&w3).await;
-                        if kr.is_none() {
-                            return;
-                        }
+                    if had_login && !reach_keyring(&w3, &id).await {
+                        return;
                     }
                     let mut list = common::load_topics();
                     list.topics.retain(|x| x.id != id);
@@ -345,8 +342,8 @@ pub fn edit(win: &Window, id: Option<&str>) {
                         w3.toast(t("This couldn't be saved. Is this phone's storage full?"));
                         return;
                     }
-                    if let Some(kr) = kr {
-                        rt::run(auth::forget_in(kr, id)).await;
+                    if had_login {
+                        rt::run(auth::forget(id)).await;
                     }
                     if w3.nav().visible_page().as_ref() == Some(&page) {
                         w3.nav().pop_to_tag("home");

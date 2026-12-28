@@ -33,7 +33,15 @@ async fn lookup_now(conn: &zbus::Connection, auth: &AuthRef) -> Option<String> {
         let (done, _prompt): (Vec<OwnedObjectPath>, OwnedObjectPath) = r.body().deserialize().ok()?;
         items = done;
     }
-    let item = items.into_iter().next()?;
+    let mut best = None;
+    let several = items.len() > 1;
+    for i in items {
+        let at = if several { written(conn, &i).await } else { (false, 0) };
+        if best.as_ref().is_none_or(|(b, _)| at > *b) {
+            best = Some((at, i));
+        }
+    }
+    let item = best?.1;
     let r = conn.call_method(Some(SS), SS_PATH, Some(SERVICE), "OpenSession", &("plain", OwnedVariant::from(zbus::Str::from("")))).await.ok()?;
     let (_out, session): (OwnedVariant, OwnedObjectPath) = r.body().deserialize().ok()?;
     let r = conn.call_method(Some(SS), item.as_str(), Some("org.freedesktop.Secret.Item"), "GetSecret", &(session.clone(),)).await;
@@ -43,4 +51,20 @@ async fn lookup_now(conn: &zbus::Connection, auth: &AuthRef) -> Option<String> {
     let v = v.trim().to_string();
     // A header value: no line breaks.
     (!v.is_empty() && !v.contains(['\r', '\n'])).then_some(v)
+}
+
+/// With several items for one topic (an earlier version could leave one beside the new one, after the phone's
+/// keyring service changed) the login saved last counts, as in the window: one that says what it is (guard.rs
+/// writes that) goes before one that doesn't, then the newest.
+async fn written(conn: &zbus::Connection, item: &OwnedObjectPath) -> (bool, u64) {
+    let get = async |name: &str| -> Option<OwnedVariant> { conn.call_method(Some(SS), item.as_str(), Some("org.freedesktop.DBus.Properties"), "Get", &("org.freedesktop.Secret.Item", name)).await.ok()?.body().deserialize().ok() };
+    let labels: HashMap<String, String> = match get("Attributes").await {
+        Some(v) => v.try_into().unwrap_or_default(),
+        None => HashMap::new(),
+    };
+    let modified = match get("Modified").await {
+        Some(v) => v.try_into().unwrap_or(0),
+        None => 0,
+    };
+    (labels.contains_key("xdg:schema"), modified)
 }

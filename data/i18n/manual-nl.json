@@ -230,5 +230,6 @@
  "This couldn't be saved. Is this phone's storage full?": "Dit kon niet worden opgeslagen. Is de opslag van deze telefoon vol?",
  "Touch the fingerprint sensor": "Raak de vingerafdruksensor aan",
  "A fingerprint was added or removed. Unlock with your PIN, then turn fingerprint unlock on again.": "Er is een vingerafdruk toegevoegd of verwijderd. Ontgrendel met je pincode en zet ontgrendelen met vingerafdruk daarna opnieuw aan.",
-"This phone's keyring didn't answer, so the login couldn't be removed. Try again.": "De sleutelbos van deze telefoon antwoordde niet, dus de login kon niet verwijderd worden. Probeer het opnieuw."
+"This phone's keyring didn't answer, so the login couldn't be removed. Try again.": "De sleutelbos van deze telefoon antwoordde niet, dus de login kon niet verwijderd worden. Probeer het opnieuw.",
+"It isn't clear whether the new PIN was saved. Enter it again. Until that works, either PIN may open the app.": "Het is niet duidelijk of de nieuwe pincode bewaard is. Voer ze opnieuw in. Tot dat lukt, kan elk van beide pincodes de app openen."
 }

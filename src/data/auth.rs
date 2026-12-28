@@ -4,13 +4,9 @@
 //! application = com.vknxworks.NtfyCtrl, kind = ntfy-auth, topic = the topic's id. It never goes
 //! into a file, a backup or a log.
 
-use std::collections::HashMap;
-
 use base64::Engine;
 
-fn attrs(topic_id: &str) -> HashMap<&'static str, String> {
-    HashMap::from([("application", ntfyctrl_common::app_id().to_string()), ("kind", "ntfy-auth".to_string()), ("topic", topic_id.to_string())])
-}
+use super::guard::{self, Secret};
 
 /// What the person typed: an access token, or a user name and password.
 #[derive(Clone, Debug, PartialEq)]
@@ -28,29 +24,24 @@ impl Login {
     }
 }
 
-/// The keyring; None when it doesn't answer.
-pub async fn keyring() -> Option<oo7::Keyring> {
-    // A keyring service that never answers (or waits on a prompt nobody sees) must not hang the
-    // app: 15 seconds, then without it.
-    let wait = std::time::Duration::from_secs(15);
-    let kr = tokio::time::timeout(wait, oo7::Keyring::new()).await.ok()?.ok()?;
-    let _ = tokio::time::timeout(wait, kr.unlock()).await;
-    Some(kr)
+/// One keyring request about a topic's login, through the app's one keyring function (guard.rs). Err: no answer
+/// within 15 s, or it couldn't do it. Only for what the person asked for: it may bring up the keyring's prompt.
+async fn ask(topic_id: &str, what: Secret) -> Result<(), ()> {
+    guard::ask_again();
+    let work = guard::keyring_of(ntfyctrl_common::app_id(), "ntfy-auth", Some(("topic", topic_id)), what);
+    tokio::time::timeout(std::time::Duration::from_secs(15), work).await.map_err(|_| ())?.map(|_| ())
+}
+
+/// Does the keyring answer?
+pub async fn reachable(topic_id: String) -> bool {
+    ask(&topic_id, Secret::Get).await.is_ok()
 }
 
 /// Saves (replaces) a topic's login. False when the keyring couldn't take it.
 pub async fn save(topic_id: String, login: Login) -> bool {
-    let Some(kr) = keyring().await else { return false };
-    kr.create_item("NtfyCtrl topic login", &attrs(&topic_id), login.header().into_bytes(), true).await.is_ok()
+    ask(&topic_id, Secret::Put { label: "NtfyCtrl topic login".into(), value: login.header().into_bytes() }).await.is_ok()
 }
 
 pub async fn forget(topic_id: String) {
-    if let Some(kr) = keyring().await {
-        forget_in(kr, topic_id).await;
-    }
-}
-
-/// The same with a keyring that answered.
-pub async fn forget_in(kr: oo7::Keyring, topic_id: String) {
-    let _ = kr.delete(&attrs(&topic_id)).await;
+    let _ = ask(&topic_id, Secret::Delete).await;
 }

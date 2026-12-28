@@ -71,6 +71,7 @@
 "GNU General Public License v3.0": "GNU General Public License v3.0",
 "High priority and above": "Priorité haute et plus",
 "History": "Historique",
+"It isn't clear whether the new PIN was saved. Enter it again. Until that works, either PIN may open the app.": "Il n’est pas certain que le nouveau code PIN soit enregistré. Saisissez-le à nouveau. En attendant, l’un ou l’autre code peut ouvrir l’app.",
 "Keep the saved login": "Garder l'identifiant enregistré",
 "Kept in memory only, never on disk: the latest 200 messages, until NtfyCtrl's service restarts.": "Conservés en mémoire uniquement, jamais sur disque : les 200 derniers messages, jusqu'au redémarrage du service de NtfyCtrl.",
 "Letters, digits, - and _, up to 64. Anyone who knows the topic can read and post to it on a public server: pick a name nobody can guess, or use a login.": "Lettres, chiffres, - et _, jusqu'à 64. Sur un serveur public, quiconque connaît le sujet peut le lire et y publier : choisissez un nom impossible à deviner, ou utilisez un identifiant.",
