@@ -78,8 +78,12 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     card.set_margin_start(4);
     let tile = gtk::Box::builder().css_classes(["avatar-tile"]).build();
     tile.append(&gtk::Label::builder().label(initials_of(&name)).css_classes(["avatar-initials"]).hexpand(true).build());
+    // A 68 square, also beside a name of several lines: the spare room goes to the name.
+    tile.set_hexpand(false);
+    tile.set_valign(gtk::Align::Center);
     card.append(&tile);
     let who = vbox(4);
+    who.set_hexpand(true);
     who.set_valign(gtk::Align::Center);
     who.append(&gtk::Label::builder().label(if name.is_empty() { t("This phone").to_string() } else { name.clone() }).xalign(0.0).wrap(true).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["title-2"]).build());
     let n = ntfyctrl_common::load_topics().topics.len() as i64;
