@@ -38,7 +38,7 @@ impl Window {
         let nav = adw::NavigationView::new();
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&nav));
-        let win = adw::ApplicationWindow::builder().application(app).title("NtfyCtrl").default_width(400).default_height(800).width_request(360).height_request(140).build();
+        let win = adw::ApplicationWindow::builder().application(app).title("NtfyCtrl").default_width(400).default_height(800).width_request(360).height_request(120).build();
         crate::ui::cover::install(&win, &toasts);
         crate::ui::calm::dialogs(&win);
         if crate::test_mode() {

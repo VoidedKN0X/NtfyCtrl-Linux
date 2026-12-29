@@ -13,6 +13,7 @@ pub mod history;
 pub mod home;
 pub mod cover;
 pub mod calm;
+pub mod fit;
 pub mod room;
 pub mod lock;
 pub mod unreadable;
