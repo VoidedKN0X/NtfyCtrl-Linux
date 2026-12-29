@@ -4,6 +4,10 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.20 (2026-12-29)
+
+At twice the text size NtfyCtrl's pages fit the screen again: the numbers on the Overview stand under each other when there is no room beside each other, and page titles and headings take two lines. A long topic name no longer makes the pages wider than the screen. With a real keyboard, Enter on the lock page gives your PIN instead of typing a digit once more. "Forgot PIN?" says what it waits for, and does nothing when NtfyCtrl was opened or locked again in the meantime.
+
 ## v1.0.19 (2026-12-29)
 
 A long message in the history scrolls by finger from its text. Before, the finger marked the text. With a mouse it can still be marked.

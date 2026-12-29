@@ -82,6 +82,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.20" date="2026-12-29">
+      <description>
+        <p>At twice the text size NtfyCtrl's pages fit the screen again: the numbers on the Overview stand under each other when there is no room beside each other, and page titles and headings take two lines. A long topic name no longer makes the pages wider than the screen. With a real keyboard, Enter on the lock page gives your PIN instead of typing a digit once more. "Forgot PIN?" says what it waits for, and does nothing when NtfyCtrl was opened or locked again in the meantime.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/NtfyCtrl-Linux/releases/tag/v1.0.20</url>
+    </release>
     <release version="1.0.19" date="2026-12-29">
       <description>
         <p>A long message in the history scrolls by finger from its text. Before, the finger marked the text. With a mouse it can still be marked.</p>
