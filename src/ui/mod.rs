@@ -14,6 +14,7 @@ pub mod home;
 pub mod cover;
 pub mod calm;
 pub mod fit;
+pub mod inview;
 pub mod room;
 pub mod lock;
 pub mod unreadable;
