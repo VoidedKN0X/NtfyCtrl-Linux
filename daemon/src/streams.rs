@@ -242,6 +242,16 @@ pub fn s(v: &Value, k: &str, max: usize) -> String {
     v.get(k).and_then(|x| x.as_str()).map(|x| x.chars().take(max).collect()).unwrap_or_default()
 }
 
+/// A text people read: one that is cut ends with "…".
+pub fn text(v: &Value, k: &str, max: usize) -> String {
+    let mut t = s(v, k, max + 1);
+    if t.chars().count() > max {
+        t.truncate(t.char_indices().nth(max - 1).map_or(0, |(i, _)| i));
+        t.push('…');
+    }
+    t
+}
+
 async fn on_event(sh: &Arc<Shared>, key: &str, server: &str, keys: &[String], v: Value) {
     let time = v.get("time").and_then(|t| t.as_i64()).unwrap_or(0);
     match v.get("event").and_then(|e| e.as_str()) {
@@ -270,6 +280,14 @@ async fn on_event(sh: &Arc<Shared>, key: &str, server: &str, keys: &[String], v:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_text_that_is_cut_says_so() {
+        let v = serde_json::json!({"a": "é".repeat(10), "b": "é".repeat(11), "c": 5});
+        assert_eq!(text(&v, "a", 10), "é".repeat(10));
+        assert_eq!(text(&v, "b", 10), format!("{}…", "é".repeat(9)));
+        assert_eq!((text(&v, "c", 10), text(&v, "d", 10)), (String::new(), String::new()));
+    }
 
     #[tokio::test]
     async fn a_change_that_would_go_on_as_a_get_isnt_done() {

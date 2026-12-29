@@ -42,6 +42,7 @@ impl Window {
         crate::ui::cover::install(&win, &toasts);
         crate::ui::calm::dialogs(&win);
         crate::ui::inview::pages(&win);
+        crate::ui::touchtext::install(&win);
         if crate::test_mode() {
             win.set_title(Some("NtfyCtrl (test)"));
         }

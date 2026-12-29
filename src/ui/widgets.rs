@@ -338,6 +338,7 @@ pub fn sheet(parent: &impl IsA<gtk::Widget>, title: &str, child: &impl IsA<gtk::
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&adw::HeaderBar::new());
     let sc = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).min_content_height(200).max_content_height(640).child(child).build();
+    crate::ui::stays::stays(&sc);
     tv.set_content(Some(&sc));
     d.set_child(Some(&tv));
     d.present(Some(parent));

@@ -104,8 +104,9 @@ fn build(win: &Window, col: &gtk::Box, items: Vec<HistoryItem>, running: bool) {
         head.append(&gtk::Label::builder().label(&title).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["history-title"]).build());
         head.append(&gtk::Label::builder().label(when(i.time)).css_classes(["history-time"]).build());
         b.append(&head);
+        // (On one line: "three lines" counts for each line of its own.)
         // A Ctrl app's message is a wake-up for it (often a webhook's JSON); the app shows what matters.
-        let text = if i.app_id.is_empty() { i.message.clone() } else { String::new() };
+        let text = if i.app_id.is_empty() { i.message.split_whitespace().collect::<Vec<_>>().join(" ") } else { String::new() };
         if !text.is_empty() {
             b.append(&gtk::Label::builder().label(&text).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["dim-label"]).build());
         }
@@ -166,5 +167,10 @@ fn detail(win: &Window, i: &HistoryItem, source: &str) {
         let (w, url) = (win.clone(), i.click.clone());
         b.append(&wide_button("web-browser-symbolic", t("Open link"), true, move || open_uri(w.widget(), &url)));
     }
-    sheet(win.widget(), t("Message"), &b);
+    let d = sheet(win.widget(), t("Message"), &b);
+    // The page takes the focus, not the message: a long one would come into sight by its end.
+    if let Some(sc) = b.ancestor(gtk::ScrolledWindow::static_type()) {
+        sc.set_focusable(true);
+        d.set_focus(Some(&sc));
+    }
 }

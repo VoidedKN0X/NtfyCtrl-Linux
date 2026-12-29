@@ -21,6 +21,8 @@ pub mod unreadable;
 pub mod overview;
 pub mod settings;
 pub mod topics;
+pub mod touchtext;
+pub mod stays;
 pub mod util;
 pub mod widgets;
 pub mod window;

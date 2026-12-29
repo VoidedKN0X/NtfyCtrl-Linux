@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use crate::core::Shared;
 use crate::notes::{Action, Spec};
-use crate::streams::s;
+use crate::streams::{s, text};
 
 pub async fn dispatch(sh: &Arc<Shared>, key: &str, topic: &str, v: Value) {
     let (apps, own) = sh.with(|i| {
@@ -28,7 +28,8 @@ pub async fn dispatch(sh: &Arc<Shared>, key: &str, topic: &str, v: Value) {
         topic: topic.to_string(),
         app_id: apps.first().cloned().unwrap_or_default(),
         title: s(&v, "title", 200),
-        message: s(&v, "message", 1000),
+        // As long as ntfy lets a message be by default (the owner of a server can allow more).
+        message: text(&v, "message", 4096),
         priority,
         tags: tags.clone(),
         click: s(&v, "click", 500),
@@ -167,7 +168,7 @@ pub fn spec_for(t: &ntfyctrl_common::Topic, v: &Value, priority: u8, tags: &[Str
     if !emojis.is_empty() {
         summary = format!("{emojis} {summary}");
     }
-    let mut body = s(v, "message", 2000);
+    let mut body = text(v, "message", 2000);
     let attach = v.get("attachment").map(|a| s(a, "name", 120)).unwrap_or_default();
     if body.is_empty() && !attach.is_empty() {
         body = attach.clone();
