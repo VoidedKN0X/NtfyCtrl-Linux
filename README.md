@@ -47,7 +47,7 @@ icon, title, body, buttons, sound and vibration, and a tap opens the app on the 
   keyring only), a priority filter, mute, pause. Notifications look like the ntfy app's: emoji tags in
   front of the title, other tags under the message, priority as urgency, the click link as the tap,
   and the message's view and HTTP actions as buttons. Send a test message from the topic's page.
-- **History**: the latest 200 messages and what happened to each (notified, woke an app, muted,
+- **History**: the latest 200 messages (up to 4096 characters of each) and what happened to each (notified, woke an app, muted,
   filtered), kept in the service's memory only, never on disk.
 - **Overview**: whether the service runs, its memory, its connections and their state, every Ctrl app
   it serves with its topics, interval, next check, last wake-up and notification categories, and
