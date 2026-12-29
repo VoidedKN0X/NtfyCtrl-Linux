@@ -72,7 +72,9 @@ fn hero(win: &Window, col: &gtk::Box, st: &Option<Status>) {
         Some(s) => {
             let line = f("ntfyctrld {version} · since {time}", &[("version", &s.version), ("time", &when(s.started))]);
             card.append(&label(&line, &["mono", "dim-label"]));
-            let tiles = hbox(10);
+            // The numbers go on a second line when they don't fit beside each other: at the largest text
+            // size the row was wider than the screen, and every page of the app with it.
+            let tiles = adw::WrapBox::builder().child_spacing(10).line_spacing(10).justify(adw::JustifyMode::Fill).justify_last_line(true).build();
             let connected = s.streams.iter().filter(|x| x.state == "connected").count();
             tiles.append(&stat(&format!("{connected}/{}", s.streams.len()), t("Connections")));
             tiles.append(&stat(&mb(s.rss_kb), t("Memory")));

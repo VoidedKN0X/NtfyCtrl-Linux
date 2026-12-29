@@ -62,6 +62,12 @@ fn outcome_text(i: &HistoryItem, app: &str) -> String {
     }
 }
 
+/// A chip with a name of any length: it ends in "…" (the whole name is its tooltip). One long name without a space made
+/// every page of the app wider than the screen.
+fn name_chip(text: &str, classes: &[&str]) -> gtk::Label {
+    gtk::Label::builder().label(text).tooltip_text(text).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).css_classes(classes.iter().map(|c| c.to_string()).collect::<Vec<_>>()).build()
+}
+
 fn build(win: &Window, col: &gtk::Box, items: Vec<HistoryItem>, running: bool) {
     let topics = common::load_topics().topics;
     let apps = common::load_apps();
@@ -69,7 +75,7 @@ fn build(win: &Window, col: &gtk::Box, items: Vec<HistoryItem>, running: bool) {
     let filter_topic = filter.as_ref().and_then(|id| topics.iter().find(|x| &x.id == id).cloned());
     if let Some(ft) = &filter_topic {
         let bar = hbox(8);
-        bar.append(&gtk::Label::builder().label(f("Only {topic}", &[("topic", &ft.title())])).css_classes(["chip"]).valign(gtk::Align::Center).build());
+        bar.append(&name_chip(&f("Only {topic}", &[("topic", &ft.title())]), &["chip"]));
         let all = gtk::Button::builder().label(t("Show all")).css_classes(["flat"]).build();
         all.connect_clicked(|_| {
             FILTER.with(|f| f.replace(None));
@@ -112,7 +118,7 @@ fn build(win: &Window, col: &gtk::Box, items: Vec<HistoryItem>, running: bool) {
         }
         let chips = hbox(6);
         if !i.title.is_empty() {
-            chips.append(&gtk::Label::builder().label(&source).css_classes(["chip", "muted"]).build());
+            chips.append(&name_chip(&source, &["chip", "muted"]));
         }
         chips.append(&gtk::Label::builder().label(outcome_text(i, &app)).css_classes(if i.outcome == "notified" || i.outcome == "woke" { vec!["chip"] } else { vec!["chip", "muted"] }).build());
         b.append(&chips);
