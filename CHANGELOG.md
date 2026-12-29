@@ -4,6 +4,12 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.18 (2026-12-29)
+
+Typing with the phone on its side: when the keyboard leaves only a low strip of the window, the page scrolls to the field you type in and keeps the cursor in sight. The tab bar steps aside meanwhile. With large text, wide buttons show all their words. Pages that are built again with every message let go of what they showed before; found by reading the code.
+
+Found by testing on a PC with the phone's system, and checked there: typing in windows as low as the keyboard leaves, at normal and twice the text size, all pages upright and sideways, new messages arriving while each tab is open, and 100 starts in a row. In the lowest strip with twice the text size, only the field's label is in sight. Checked on a Fairphone 6 with made-up topics: the update from 1.0.17 with an app PIN and a stand-in for the fingerprint reader, a wrong PIN, and changing the PIN. Not tried: a real finger, and turning the phone itself.
+
 ## v1.0.17 (2026-12-28)
 
 The PIN of the app lock and the sign-ins of your topics are kept more carefully. When the phone's storage is full or its keyring doesn't take a new PIN, NtfyCtrl says so and your old PIN keeps working. They also stay when the phone's keyring service, gnome-keyring, is replaced by its successor oo7. Held sideways, and with large text, the tile on the profile page stays a square. A rare case in which the app wouldn't have opened is gone; it was found by reading the code and never seen in NtfyCtrl.
