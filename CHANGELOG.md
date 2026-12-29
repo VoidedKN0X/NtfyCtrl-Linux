@@ -4,6 +4,18 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.19 (2026-12-29)
+
+A long message in the history scrolls by finger from its text. Before, the finger marked the text. With a mouse it can still be marked.
+
+A long message opens at its beginning. Before, it opened further down, with the title out of sight.
+
+The history keeps up to 4096 characters of a message instead of 1000, so a message that is as long as ntfy allows by default is shown whole. What is still cut ends with "…", also in notifications.
+
+In the list a message takes three lines at most, also one with many short lines.
+
+Checked on a PC with the phone's system, a made-up ntfy server and a stand-in for the touch screen: a message of 4000 characters by finger, mouse and keyboard to its last word, a longer one, one with 31 lines, a message for a Ctrl app, all pages in low windows at normal and twice the text size, and 100 starts in a row. With 200 long messages in the history the service took about 0.6 MB more memory than before (three runs of each version). Checked on a Fairphone 6, also with a made-up server: the update from 1.0.18 with an app PIN, a wrong PIN, and a long message. Not tried: a real finger.
+
 ## v1.0.18 (2026-12-29)
 
 Typing with the phone on its side: when the keyboard leaves only a low strip of the window, the page scrolls to the field you type in and keeps the cursor in sight. The tab bar steps aside meanwhile. With large text, wide buttons show all their words. Pages that are built again with every message let go of what they showed before; found by reading the code.
