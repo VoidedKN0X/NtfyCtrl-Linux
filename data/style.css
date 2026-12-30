@@ -71,7 +71,7 @@ progressbar > trough > progress { background: var(--accent-bg-color); }
 .footer-badges { font-weight: 700; font-size: 0.75em; letter-spacing: 1.5px; color: var(--ctrl-muted); }
 .ctrl-card { background: var(--card-bg-color); border-radius: 28px; padding: 16px; }
 .ctrl-card.flush { padding: 0; }
-.field-note { color: var(--ctrl-muted); font-size: 0.85em; margin: 0 4px; }
+.field-note { color: var(--ctrl-muted); font-size: 0.85em; margin: 0 20px; }
 /* The app lock */
 .lock-badge { border-radius: 24px; background: var(--accent-bg-color); color: var(--accent-fg-color); min-width: 72px; min-height: 72px; }
 .pin-dots { color: var(--window-fg-color); }
@@ -96,7 +96,8 @@ popover.ctrl-menu > contents { padding: 6px; border-radius: 18px; }
 .warning-row { background: alpha(var(--destructive-bg-color), 0.12); border-radius: 16px; padding: 12px 14px; }
 .result-ok { color: var(--accent-color); }
 .result-failed { color: var(--error-color); }
-.avatar-initials { font-size: 18pt; font-weight: 700; color: var(--accent-fg-color); }
+/* (Pixels: the tile keeps its size at large text.) */
+.avatar-initials { font-size: 24px; font-weight: 700; color: var(--accent-fg-color); }
 .destructive-icon { color: var(--destructive-color); }
 .outline-button.small { min-height: 36px; }
 .square-button.accent-button { background: var(--accent-bg-color); color: var(--accent-fg-color); border: none; min-width: 56px; min-height: 56px; border-radius: 18px; }

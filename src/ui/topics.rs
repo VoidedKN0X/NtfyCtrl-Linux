@@ -140,28 +140,36 @@ pub fn edit(win: &Window, id: Option<&str>) {
 
     let g = group(Some(t("Topic")), None);
     let server = adw::EntryRow::builder().title(t("Server")).text(&tp.server).build();
+    crate::ui::hint::fits(&server);
     server.add_prefix(&row_tile("network-server-symbolic"));
     g.add(&server);
     let topic = adw::EntryRow::builder().title(t("Topic name")).text(&tp.topic).build();
+    crate::ui::hint::fits(&topic);
     topic.add_prefix(&row_tile("ntfyctrl-bell-symbolic"));
     let dice = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text(t("New random name")).valign(gtk::Align::Center).css_classes(["flat"]).build();
     let te = topic.clone();
     dice.connect_clicked(move |_| te.set_text(&random_topic()));
     topic.add_suffix(&dice);
     g.add(&topic);
-    let name = adw::EntryRow::builder().title(t("Name shown (optional)")).text(&tp.display_name).build();
+    let name = adw::EntryRow::builder().title(t("Display name")).text(&tp.display_name).build();
+    crate::ui::hint::fits(&name);
+    // (The screen reader says the whole of it; on the page the line below does.)
+    name.upcast_ref::<gtk::Widget>().update_property(&[gtk::accessible::Property::Label(t("Name shown (optional)"))]);
     name.add_prefix(&row_tile("tag-symbolic"));
     g.add(&name);
     col.append(&g);
-    col.append(&label(t("Letters, digits, - and _, up to 64. Anyone who knows the topic can read and post to it on a public server: pick a name nobody can guess, or use a login."), &["field-note"]));
+    col.append(&label(&format!("{} {}", t("Letters, digits, - and _, up to 64. Anyone who knows the topic can read and post to it on a public server: pick a name nobody can guess, or use a login."), t("The display name is optional.")), &["field-note"]));
 
     // The login: none, an access token, or a user and password (kept in the keyring only).
     let g = group(Some(t("Login")), Some(t("For a server or topic that needs one. It's kept in the phone's keyring, never in a file or a backup.")));
     let kind = Rc::new(RefCell::new(if tp.has_auth { 3usize } else { 0usize }));
     let kinds = vec![(0usize, t("None").to_string()), (1, t("Access token").to_string()), (2, t("User name and password").to_string()), (3, t("Keep the saved login").to_string())];
     let token = adw::PasswordEntryRow::builder().title(t("Access token")).build();
+    crate::ui::hint::fits(&token);
     let user = adw::EntryRow::builder().title(t("User name")).build();
+    crate::ui::hint::fits(&user);
     let pass = adw::PasswordEntryRow::builder().title(t("Password")).build();
+    crate::ui::hint::fits(&pass);
     let kind_row = row(t("Login"), None, Some("dialog-password-symbolic"));
     let sync_kind = {
         let (kind, token, user, pass, kr, kinds) = (kind.clone(), token.clone(), user.clone(), pass.clone(), kind_row.clone(), kinds.clone());

@@ -24,6 +24,7 @@ pub mod topics;
 pub mod touchtext;
 pub mod stays;
 pub mod util;
+pub mod hint;
 pub mod widgets;
 pub mod window;
 pub mod you;

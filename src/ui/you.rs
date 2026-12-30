@@ -113,7 +113,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     let w = win.clone();
     foot.append(&wide_button("ntfyctrl-heart-symbolic", t("Support NtfyCtrl"), true, move || open_uri(w.widget(), SPONSOR_URL)));
     foot.append(&gtk::Label::builder().label(t("NtfyCtrl is free and open source. Sponsor development on GitHub")).justify(gtk::Justification::Center).wrap(true).css_classes(["dim-label", "caption"]).build());
-    foot.append(&gtk::Label::builder().label("GOOGLE-FREE · TELEMETRY-FREE · ARM64").justify(gtk::Justification::Center).wrap(true).css_classes(["footer-badges"]).build());
+    foot.append(&gtk::Label::builder().label(t("Google-free · Telemetry-free · arm64").to_uppercase()).justify(gtk::Justification::Center).wrap(true).css_classes(["footer-badges"]).build());
     foot.append(&gtk::Label::builder().label(f("NtfyCtrl {version} · VKNXWorks", &[("version", &env!("CARGO_PKG_VERSION"))])).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).css_classes(["mono", "dim-label"]).build());
     col.append(&foot);
 
