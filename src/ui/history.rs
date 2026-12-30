@@ -107,8 +107,19 @@ fn build(win: &Window, col: &gtk::Box, items: Vec<HistoryItem>, running: bool) {
         b.add_css_class("history-row");
         let head = hbox(8);
         let title = if !i.title.is_empty() { i.title.clone() } else { source.clone() };
-        head.append(&gtk::Label::builder().label(&title).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["history-title"]).build());
-        head.append(&gtk::Label::builder().label(when(i.time)).css_classes(["history-time"]).build());
+        let title = gtk::Label::builder().label(&title).xalign(0.0).hexpand(true).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).natural_wrap_mode(gtk::NaturalWrapMode::None).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["history-title"]).build();
+        let time = gtk::Label::builder().label(when(i.time)).xalign(0.0).css_classes(["history-time"]).build();
+        head.append(&title);
+        head.append(&time);
+        // (Large text: the time goes under the title.)
+        let (tl, tm) = (title.downgrade(), time.downgrade());
+        crate::ui::fit::when_sized(&head, move |head, width| {
+            let (Some(tl), Some(tm)) = (tl.upgrade(), tm.upgrade()) else { return };
+            let wide = |l: &gtk::Label| l.measure(gtk::Orientation::Horizontal, -1).1;
+            let below = wide(&tm) * 5 > width && wide(&tl) + wide(&tm) + 8 > width - 64;
+            head.set_orientation(if below { gtk::Orientation::Vertical } else { gtk::Orientation::Horizontal });
+            head.set_spacing(if below { 0 } else { 8 });
+        });
         b.append(&head);
         // (On one line: "three lines" counts for each line of its own.)
         // A Ctrl app's message is a wake-up for it (often a webhook's JSON); the app shows what matters.
