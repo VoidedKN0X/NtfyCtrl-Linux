@@ -82,6 +82,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.23" date="2026-12-30">
+      <description>
+        <p>If you took longer than about 15 seconds to type that password, NtfyCtrl said that the login couldn't be saved. Now it waits, and saves it when you're done.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/NtfyCtrl-Linux/releases/tag/v1.0.23</url>
+    </release>
     <release version="1.0.22" date="2026-12-30">
       <url type="details">https://github.com/VoidedKN0X/NtfyCtrl-Linux/releases/tag/v1.0.22</url>
     </release>

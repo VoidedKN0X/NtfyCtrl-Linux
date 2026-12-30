@@ -4,6 +4,12 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.23 (2026-12-30)
+
+**Fixed: saving a login while the phone asks for the keyring's password.** If you took longer than about 15 seconds to type that password, NtfyCtrl said that the login couldn't be saved. Now it waits, and saves it when you're done.
+
+Tested on a Fairphone 6: updating over 1.0.22 with an app PIN, a wrong and a right PIN, and five starts from the lock page. The keyring's question was tried in the same system on a PC, with a made-up topic and a password typed after 25 seconds. Turning the phone itself and a finger on the screen were not tried.
+
 ## v1.0.22 (2026-12-30)
 
 **Better: large text.** The names of the fields on a topic's page fit, or get smaller instead of being cut off. "Name shown (optional)" is now "Display name", and the line under the fields says that it's optional. The letters on your profile stay inside their square, and the text on the PIN page keeps clear of the edges of the screen.
