@@ -4,6 +4,14 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.21 (2026-12-30)
+
+**Fixed: a keyring that answers late.** If your phone's keyring still waits for its password when you type your PIN, the lock page now says "Waiting for the keyring" and NtfyCtrl opens by itself as soon as the password is given. Before, it gave up and you had to type the PIN again.
+
+**History:** a long title goes on in a second line. Where there is no room beside it, as at very large text, the time stands under the title, so that short titles are no longer cut.
+
+Tested on a Fairphone 6: updating over 1.0.20 with an app PIN, a wrong and a right PIN, and five starts from the lock page. Large text and the rest were seen in the same system on a PC, with made-up topics; the start was repeated 200 times there. Turning the phone itself and a finger on the screen were not tried.
+
 ## v1.0.20 (2026-12-29)
 
 At twice the text size NtfyCtrl's pages fit the screen again: the numbers on the Overview stand under each other when there is no room beside each other, and page titles and headings take two lines. A long topic name no longer makes the pages wider than the screen. With a real keyboard, Enter on the lock page gives your PIN instead of typing a digit once more. "Forgot PIN?" says what it waits for, and does nothing when NtfyCtrl was opened or locked again in the meantime.
