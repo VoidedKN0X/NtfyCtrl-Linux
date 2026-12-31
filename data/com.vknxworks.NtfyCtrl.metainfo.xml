@@ -82,6 +82,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.24" date="2026-12-31">
+      <description>
+        <p>NtfyCtrl could, rarely, close by itself while a window to save a file closed.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/NtfyCtrl-Linux/releases/tag/v1.0.24</url>
+    </release>
     <release version="1.0.23" date="2026-12-30">
       <description>
         <p>If you took longer than about 15 seconds to type that password, NtfyCtrl said that the login couldn't be saved. Now it waits, and saves it when you're done.</p>

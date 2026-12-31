@@ -4,6 +4,14 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.24 (2026-12-31)
+
+**Fixed: a rare crash.** NtfyCtrl could, rarely, close by itself while a window to save a file closed.
+
+Nothing else in it is different to use.
+
+Seen on a PC with the phone's system and a made-up server: a settings file saved, cancelled and replaced; a topic made with another server, a name, a login and "High priority and above", saved and read back; a test message sent with that login, which arrived at the made-up server; every page in German and French on a screen of 360 points; at rest at most 10 ms of processor time in 30 seconds. On a Fairphone 6: the update from 1.0.23 with a PIN, a wrong and the right PIN, and three fresh starts. Not tried: a real server, and the window to save a file on the phone itself. The crash was too rare to show that it is gone in the app itself.
+
 ## v1.0.23 (2026-12-30)
 
 **Fixed: saving a login while the phone asks for the keyring's password.** If you took longer than about 15 seconds to type that password, NtfyCtrl said that the login couldn't be saved. Now it waits, and saves it when you're done.
