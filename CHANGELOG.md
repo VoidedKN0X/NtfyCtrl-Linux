@@ -4,6 +4,14 @@ What changed in each release of NtfyCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.NtfyCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.25 (2027-01-02)
+
+**Fixed: no notifications after the phone's session bus was started again.** NtfyCtrl's service then went on running but couldn't show anything until the next login. Now it ends, and the system starts it again; on a PC with the phone's system, messages were shown again on the new bus.
+
+**Fixed:** after a redirect to another server, your server's address and topic names are no longer sent along.
+
+**Under the hood:** a file that is being saved for the first time at the very moment it is read is no longer taken for a damaged one, and the libraries for the connection to the keyring and to notifications are up to date. For half an hour on a PC, with the keyring and the notifications going away and coming back, the old and the new service showed all 90 messages each.
+
 ## v1.0.24 (2026-12-31)
 
 **Fixed: a rare crash.** NtfyCtrl could, rarely, close by itself while a window to save a file closed.

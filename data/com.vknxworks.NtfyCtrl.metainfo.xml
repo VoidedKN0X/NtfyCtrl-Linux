@@ -82,6 +82,13 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.25" date="2027-01-01">
+      <description>
+        <p>NtfyCtrl's service then went on running but couldn't show anything until the next login. Now it ends, and the system starts it again; on a PC with the phone's system, messages were shown again on the new bus.</p>
+        <p>After a redirect to another server, your server's address and topic names are no longer sent along.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/NtfyCtrl-Linux/releases/tag/v1.0.25</url>
+    </release>
     <release version="1.0.24" date="2026-12-31">
       <description>
         <p>NtfyCtrl could, rarely, close by itself while a window to save a file closed.</p>
