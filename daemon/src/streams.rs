@@ -63,6 +63,8 @@ fn base(cfg: rustls::ClientConfig) -> reqwest::ClientBuilder {
         .use_preconfigured_tls(cfg)
         .user_agent(concat!("NtfyCtrl/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(20))
+        // No address of yours goes along to a server that yours sends us on to.
+        .referer(false)
         // Streams are long; pooled idle connections would only hold sockets open.
         .pool_max_idle_per_host(0)
 }

@@ -47,13 +47,12 @@ fn main() {
                 return 1;
             }
         };
-        run(sh).await;
-        0
+        run(sh).await
     });
     std::process::exit(code);
 }
 
-async fn run(sh: Arc<core::Shared>) {
+async fn run(sh: Arc<core::Shared>) -> i32 {
     system::spawn_watchers(&sh);
     notes::spawn_listener(&sh);
     sh.reload().await;
@@ -63,10 +62,17 @@ async fn run(sh: Arc<core::Shared>) {
     // SIGTERM (systemctl stop, logout) ends the service; the on-screen notes are kept for the next start.
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).expect("signal");
     let mut int = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::interrupt()).expect("signal");
-    tokio::select! {
-        _ = term.recv() => {}
-        _ = int.recv() => {}
-    }
+    let code = tokio::select! {
+        _ = term.recv() => 0,
+        _ = int.recv() => 0,
+        // A connection to the bus never comes back by itself, and without it nothing can be shown: systemd starts
+        // the service anew.
+        _ = sh.conn.closed() => {
+            log::warn("the session bus ended");
+            1
+        }
+    };
     sh.save_now();
     log::info("stopping");
+    code
 }
